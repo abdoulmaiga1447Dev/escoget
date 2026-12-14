@@ -15,6 +15,8 @@ export const textesAlternatifs: Record<string, string> = {
   'ACC-07': 'Remise de diplôme : une diplômée en toge entourée d’officiels devant la bannière ESCOGET',
   'ACC-08': 'Journées culturelles : étudiants en tenues traditionnelles lors d’un défilé',
   'ACC-09': 'Étudiants concentrés pendant une épreuve en salle de cours',
+  'ACC-10': 'Une étudiante attentive pendant un cours, parmi d’autres étudiants',
+  'ACC-11': 'Une diplômée en toge présente son diplôme',
   'UNI-01': 'Façade du bâtiment de l’Université, avec l’enseigne des instituts IHECG, IHET et CFCP',
   'CON-01': 'Façade et entrée du campus de la Riviera Palmeraie, derrière sa grille',
   'ADM-01': 'Groupe d’étudiants de l’Université ESCOGET en tenue de l’école',

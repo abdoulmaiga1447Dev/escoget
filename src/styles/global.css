@@ -1,7 +1,7 @@
 /*
  * Université ESCOGET — styles globaux.
  * Couleurs : charte graphique 2024 (RVB écran) — bleu 9/20/59, rouge 191/0/1.
- * Police : Archivo, utilisée pour les textes de la charte.
+ * Police : Geist, une seule famille pour tout le site.
  */
 
 :root {
@@ -19,7 +19,7 @@
   --rouge-clair: #fbe9e9;
 
   /* Typographie */
-  --police: "Archivo Variable", "Archivo", "Segoe UI", system-ui, sans-serif;
+  --police: "Geist Variable", "Geist", "Segoe UI", system-ui, sans-serif;
   --taille-xs: 0.8125rem;   /* 13px */
   --taille-s: 0.9375rem;    /* 15px */
   --taille-m: 1.0625rem;    /* 17px, texte courant */
@@ -101,34 +101,34 @@ h4 {
   line-height: 1.15;
   color: var(--bleu);
   font-weight: 700;
-  font-stretch: 100%;
   text-wrap: balance;
 }
 
-/* Titres : Archivo élargi et très gras, en écho aux lettres larges d'« ESCOGET » dans le logo.
-   Le texte courant reste en largeur normale : une seule famille, deux voix bien distinctes. */
+/* Titres : lettres resserrées et demi-grasses ; le texte courant garde l'espacement normal. */
 h1,
 h2 {
-  font-weight: 800;
-  font-stretch: 118%;
-  line-height: 1.04;
+  font-weight: 650;
+  line-height: 1.03;
 }
 
 h1 {
   font-size: var(--taille-3xl);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.045em;
 }
 
 h2 {
   font-size: var(--taille-2xl);
+  letter-spacing: -0.04em;
+}
+
+/* Petite mention placée dans un titre : espacement normal, sinon elle devient illisible */
+h2 :is(span, small) {
+  letter-spacing: normal;
+}
+
+h3 {
+  font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-h3 {
-  font-stretch: 108%;
-}
-
-h3 {
   font-size: var(--taille-l);
 }
 

@@ -8,7 +8,7 @@
  * Pour remplacer :
  * 1. Déposer la photo de l'ancien dans public/images/temoignages/ (format carré
  *    ou portrait, 600 px de large minimum), par exemple « aminata-kone.jpg ».
- * 2. Remplacer une entrée ci-dessous : nom, formation, promotion, poste, texte,
+ * 2. Remplacer une entrée ci-dessous : nom, formation, promotion, poste, texte,
  *    et photo: 'aminata-kone.jpg'. Sans photo, les initiales s'affichent.
  * 3. Une fois tous les exemples remplacés, passer `provisoire` à false.
  * Le premier témoignage de la liste est mis en avant en haut de la page.
@@ -57,7 +57,7 @@ export const temoignages: Temoignage[] = [
     promotion: '2020',
     poste: 'Auditrice junior dans un cabinet',
     texte:
-      'Des enseignants qui viennent du monde professionnel, une vraie exigence et un suivi personnalisé : c’est ce qui m’a préparée aux missions d’audit.',
+      'Des enseignants qui viennent du monde professionnel, une vraie exigence et un suivi personnalisé : c’est ce qui m’a préparée aux missions d’audit.',
   },
   {
     nom: 'Jean-Marc A.',

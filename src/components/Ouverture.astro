@@ -1,0 +1,259 @@
+---
+/**
+ * Haut de la page d'accueil : le titre à gauche, et à droite trois arches de plus en plus hautes
+ * qui racontent le parcours de l'étudiant : en cours, en stage, diplômé.
+ * La dernière arche touche le bord droit de l'écran.
+ * À l'ouverture, le titre monte mot par mot puis les arches se lèvent l'une après l'autre.
+ */
+import ImageSlot from './ImageSlot.astro';
+
+const titre = 'Former des professionnels prêts pour le monde de l’entreprise';
+
+const parcours = [
+  { titre: 'En cours', texte: 'Du BTS au Master', photo: 'ACC-10', sujet: 'Étudiants en salle de cours', cadrage: '50% 100%' },
+  { titre: 'En stage', texte: 'Au contact de l’entreprise', photo: 'ACC-05', sujet: 'Étudiant en stage', cadrage: '78% 0' },
+  { titre: 'Diplômés', texte: 'Prêts à travailler', photo: 'ACC-11', sujet: 'Diplômée en toge avec son diplôme', cadrage: '50% 0' },
+];
+---
+
+<section class="ouverture">
+  <div class="grille">
+    <div class="texte">
+      <h1 aria-label={titre}>
+        {titre.split(' ').map((m, i) => (
+          <>
+            <span class="mot" aria-hidden="true" style={`--i:${i}`}>{m}</span>{' '}
+          </>
+        ))}
+      </h1>
+      <p class="chapeau">
+        BTS, Licences et Masters professionnels en gestion, commerce, droit et technologies, à Abidjan depuis 1986.
+      </p>
+      <div class="boutons">
+        <a class="bouton bouton-principal" href="/formations">Découvrir les formations</a>
+        <a class="bouton bouton-secondaire" href="/admissions#preinscription">Demander une admission</a>
+      </div>
+    </div>
+
+    <ol class="parcours">
+      {parcours.map((p, i) => (
+        <li style={`--k:${i}; --cadrage:${p.cadrage}`}>
+          <ImageSlot id={p.photo} format="portrait" prioritaire sujet={p.sujet} />
+          <div class="legende">
+            <strong>{p.titre}</strong>
+            <span>{p.texte}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ouverture {
+    background: var(--bleu-clair);
+    overflow: hidden;
+  }
+
+  /* Le texte reste aligné sur le logo, les photos vont jusqu'au bord de l'écran */
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(2rem, 4.5vw, 5rem);
+    align-items: end;
+    padding-left: max(1.25rem, calc((100% - var(--largeur)) / 2 + 1.25rem));
+  }
+
+  .texte {
+    align-self: center;
+    padding-block: var(--e-5);
+  }
+
+  h1 {
+    font-size: clamp(2.3rem, 1.1rem + 2.5vw, 3.85rem);
+    line-height: 1.03;
+  }
+
+  .mot {
+    display: inline-block;
+  }
+
+  .chapeau {
+    margin-top: var(--e-3);
+    max-width: 31rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--e-4);
+  }
+
+  .parcours {
+    margin: 0;
+    padding: 2.25rem 0 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.625rem, 1.3vw, 1.375rem);
+    align-items: end;
+  }
+
+  .parcours li {
+    position: relative;
+    overflow: hidden;
+    height: clamp(21rem, 30vw, 31rem);
+    border-radius: 999px 999px 0 0;
+    background: #f6f7fa;
+  }
+
+  .parcours li:nth-child(2) {
+    height: clamp(25rem, 37vw, 38rem);
+  }
+
+  .parcours li:nth-child(3) {
+    height: clamp(29rem, 44vw, 45rem);
+    border-radius: 999px 0 0;
+  }
+
+  .parcours :global(.image),
+  .parcours :global(.emplacement) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-position: var(--cadrage);
+  }
+
+  /* Voile de couleur sous la légende : bleu, puis rouge pour l'arrivée */
+  .parcours li::after {
+    content: '';
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(transparent, rgb(9 20 59 / 0.92) 72%);
+  }
+
+  .parcours li:nth-child(3)::after {
+    background: linear-gradient(transparent, rgb(150 0 1 / 0.95) 72%);
+  }
+
+  .legende {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    padding: 0 clamp(0.875rem, 1.5vw, 1.5rem) 1.5rem;
+    color: #fff;
+    font-size: var(--taille-s);
+    line-height: 1.4;
+  }
+
+  .legende strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  /* ---------- Entrée, une seule fois au chargement ---------- */
+  :global(.anim) .mot {
+    animation: mot-monte 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 50ms);
+  }
+
+  :global(.anim) .chapeau,
+  :global(.anim) .boutons {
+    animation: fondu 0.6s ease 0.4s both;
+  }
+
+  :global(.anim) .parcours li {
+    animation: arche-monte 0.95s var(--ease-out) both;
+    animation-delay: calc(0.15s + var(--k) * 0.16s);
+  }
+
+  :global(.anim) .parcours :global(.image) {
+    animation: photo-recule 1.3s var(--ease-out) both;
+    animation-delay: calc(0.15s + var(--k) * 0.16s);
+  }
+
+  :global(.anim) .legende {
+    animation: fondu 0.5s ease both;
+    animation-delay: calc(0.65s + var(--k) * 0.16s);
+  }
+
+  @keyframes mot-monte {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+  }
+
+  @keyframes arche-monte {
+    from {
+      transform: translateY(101%);
+    }
+  }
+
+  @keyframes photo-recule {
+    from {
+      transform: scale(1.15);
+    }
+  }
+
+  /* ---------- Tablette et téléphone : le texte, puis les trois arches dessous ---------- */
+  @media (max-width: 960px) {
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-left: 1.25rem;
+    }
+
+    .texte {
+      padding: 2.25rem 1.25rem 0.5rem 0;
+    }
+
+    .parcours {
+      padding-top: 1.5rem;
+    }
+
+    .parcours li {
+      height: 52vw;
+    }
+
+    .parcours li:nth-child(2) {
+      height: 64vw;
+    }
+
+    .parcours li:nth-child(3) {
+      height: 76vw;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .parcours {
+      gap: 0.5rem;
+    }
+
+    .legende {
+      padding: 0 0.5rem 0.875rem 0.75rem;
+    }
+
+    .legende strong {
+      margin: 0;
+      font-size: 1.0625rem;
+    }
+
+    /* Trop étroit pour deux lignes lisibles : seul le titre reste affiché */
+    .legende span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>
