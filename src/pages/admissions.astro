@@ -10,8 +10,8 @@ const ordre: Niveau[] = ['BTS', 'Licence', 'Master'];
 // Conditions d'accès : générales, tirées des dossiers d'homologation.
 // Les pièces à fournir, les dates et les frais ne sont pas encore connus (à demander à l'Université).
 const conditions: Record<Niveau, string[]> = {
-  // A_CONFIRMER : aucun document reçu ne décrit l'admission en BTS.
-  BTS: ['Être titulaire du baccalauréat ou d’un diplôme équivalent.', 'Étude du dossier de candidature.'],
+  // BTS : conditions officielles du ministère (voir src/data/bts.ts).
+  BTS: ['Être titulaire du baccalauréat, dans une série adaptée à la filière, du brevet de technicien ou d’un diplôme équivalent.', 'Étude du dossier de candidature.'],
   Licence: [
     'Être titulaire du baccalauréat (séries A, B, C, D) ou d’un diplôme équivalent.',
     'Étude du dossier, test d’entrée écrit et entretien avec un jury.',

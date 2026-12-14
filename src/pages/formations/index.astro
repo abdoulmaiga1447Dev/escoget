@@ -15,8 +15,9 @@ const listeDomaines = Object.entries(domaines) as [Domaine, { libelle: string }]
   <EntetePage
     titre="Nos formations"
     surtitre="Du BTS au Master"
-    intro={`${formations.length} formations professionnelles en économie et gestion, en droit et en sciences et technologies. Filtrez par niveau ou par UFR.`}
+    intro={`${formations.length} formations professionnelles en économie et gestion, en droit et en sciences et technologies. Filtrez par niveau ou par domaine.`}
     ariane={[{ libelle: 'Formations' }]}
+    fond="FOR-01"
   />
 
   <section class="section catalogue">
@@ -30,9 +31,9 @@ const listeDomaines = Object.entries(domaines) as [Domaine, { libelle: string }]
           </div>
         </fieldset>
         <div class="champ">
-          <label for="filtre-domaine">UFR</label>
+          <label for="filtre-domaine">Domaine</label>
           <select id="filtre-domaine" name="domaine">
-            <option value="">Toutes les UFR</option>
+            <option value="">Tous les domaines</option>
             {listeDomaines.map(([cle, d]) => <option value={cle}>{d.libelle}</option>)}
           </select>
         </div>

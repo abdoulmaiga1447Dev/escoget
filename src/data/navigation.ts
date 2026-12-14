@@ -9,6 +9,7 @@ export const menu = [
 
 // Pages listées dans le pied de page en plus du menu principal.
 export const liensSecondaires = [
+  { libelle: 'Autres formations', lien: '/autres-formations' },
   { libelle: 'Témoignages', lien: '/temoignages' },
   { libelle: 'Formation continue', lien: '/formation-continue' },
 ];

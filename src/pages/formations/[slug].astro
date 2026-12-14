@@ -2,8 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntetePage from '../../components/EntetePage.astro';
 import CarteFormation from '../../components/CarteFormation.astro';
-import { formations, niveaux, domaines, type Formation } from '../../data/formations';
+import { formations, niveaux, niveauxUfr, domaines, type Formation } from '../../data/formations';
 import { fiches, reglesLicence, reglesMaster } from '../../data/fiches';
+import { fichesBts, reforme } from '../../data/bts';
 
 export function getStaticPaths() {
   return formations.map((f) => ({ params: { slug: f.slug }, props: { formation: f } }));
@@ -11,8 +12,10 @@ export function getStaticPaths() {
 
 const { formation: f } = Astro.props as { formation: Formation };
 const fiche = fiches[f.slug];
+const bts = fichesBts[f.slug];
 const niveau = niveaux[f.niveau];
 const domaine = domaines[f.domaine];
+const dansUfr = niveauxUfr.includes(f.niveau); // un BTS ne relève d'aucune UFR
 
 const titre = `${niveau.libelle} ${f.intitule}`;
 const feminin = f.niveau === 'Licence';
@@ -30,18 +33,18 @@ const totalHeures = (heures: (number | undefined)[]) =>
 
 <BaseLayout
   titre={titre}
-  description={fiche?.accroche ?? `${titre} à l’Université ESCOGET : ${niveau.duree}, ${domaine.libelle.toLowerCase()}.`}
+  description={fiche?.accroche ?? bts?.presentation ?? `${titre} à l’Université ESCOGET : ${niveau.duree}, ${domaine.libelle.toLowerCase()}.`}
 >
   <EntetePage
     titre={f.intitule}
     surtitre={niveau.libelle}
-    intro={fiche?.accroche}
-    ariane={[{ libelle: 'Formations', lien: '/formations' }, { libelle: f.intitule }]}
+    intro={fiche?.accroche ?? bts?.presentation}
+    ariane={[bts ? { libelle: 'Autres formations', lien: '/autres-formations' } : { libelle: 'Formations', lien: '/formations' }, { libelle: f.intitule }]}
   >
     <ul class="faits entree" style="--delai:0.16s">
       <li><span>Durée</span>{niveau.duree}</li>
       <li><span>Accès</span>{niveau.acces}</li>
-      <li><span>UFR</span>{domaine.libelle}</li>
+      <li><span>{dansUfr ? 'UFR' : 'Domaine'}</span>{domaine.libelle}</li>
     </ul>
     <div class="actions entree" style="--delai:0.2s">
       <a class="bouton bouton-principal" href={`/admissions?formation=${f.slug}#preinscription`}>
@@ -145,6 +148,42 @@ const totalHeures = (heures: (number | undefined)[]) =>
           )}
         </div>
       </div>
+    ) : bts ? (
+      <section class="section">
+        <div class="conteneur renove">
+          <div class="bloc" data-revele>
+            <h2>Ce que vous apprenez</h2>
+            <dl class="competences">
+              {bts.competences.map((c) => (
+                <div>
+                  <dt>{c.nom}</dt>
+                  <dd>{c.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <aside class="passage" data-revele>
+            <h2>Rentrée {reforme.rentree}</h2>
+            <p>
+              {f.ancien ? (
+                <>Cette filière rénovée remplace le BTS <strong>{f.ancien.intitule} ({f.ancien.sigle})</strong> pour les nouveaux étudiants.</>
+              ) : (
+                <>Ce BTS garde son nom, avec un programme rénové pour les nouveaux étudiants.</>
+              )}
+            </p>
+            <p>Les étudiants déjà inscrits terminent leur formation avec l’ancien programme.</p>
+            <a href={reforme.source}>La réforme du BTS, sur le site du ministère</a>
+          </aside>
+          <div class="bloc" data-revele>
+            <h2>Les métiers visés</h2>
+            <ul class="metiers">{bts.metiers.map((m) => <li>{m}</li>)}</ul>
+          </div>
+          <div class="bloc" data-revele>
+            <h2>Organisation</h2>
+            <ul class="liste-puces">{reforme.organisation.map((o) => <li>{o}</li>)}</ul>
+          </div>
+        </div>
+      </section>
     ) : (
       <section class="section">
         <div class="conteneur courte">
@@ -153,7 +192,8 @@ const totalHeures = (heures: (number | undefined)[]) =>
             <p>
               {article} {niveau.libelle} « {f.intitule} »
               {` est ${propose} par l’Université ESCOGET. `}
-              {releve} de l’{domaine.ufr}. Le programme détaillé de cette formation sera bientôt disponible sur le site. En attendant,
+              {dansUfr && `${releve} de l’${domaine.ufr}. `}
+              Le programme détaillé de cette formation sera bientôt disponible sur le site. En attendant,
               notre service de scolarité vous le transmet sur simple demande.
             </p>
             <a class="bouton bouton-principal" href={`/contact?objet=programme&formation=${f.slug}`}>
@@ -545,6 +585,68 @@ const totalHeures = (heures: (number | undefined)[]) =>
     color: #ff8a8a;
   }
 
+  /* BTS rénové : contenu à gauche, encart sur la réforme à droite */
+  .renove {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    column-gap: var(--e-6);
+    row-gap: var(--e-6);
+    align-items: start;
+  }
+
+  .renove .bloc {
+    grid-column: 1;
+  }
+
+  .competences {
+    margin: 0;
+  }
+
+  .competences > div {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 0.2rem var(--e-3);
+    padding: var(--e-2) 0;
+    border-bottom: 1px solid var(--filet);
+  }
+
+  .competences dt {
+    font-weight: 650;
+    color: var(--bleu);
+  }
+
+  .competences dd {
+    margin: 0;
+    color: var(--encre-douce);
+  }
+
+  .competences dd::first-letter {
+    text-transform: uppercase;
+  }
+
+  .passage {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: var(--e-2);
+    padding: var(--e-4);
+    border-radius: calc(var(--rayon) * 2.5);
+    background: var(--bleu);
+    color: #fff;
+  }
+
+  .passage h2 {
+    font-size: var(--taille-xl);
+    color: #fff;
+  }
+
+  .passage a {
+    color: #fff;
+    font-size: var(--taille-s);
+  }
+
   /* Fiche courte */
   .courte {
     display: grid;
@@ -590,12 +692,23 @@ const totalHeures = (heures: (number | undefined)[]) =>
     }
 
     .trois,
-    .proches {
-      grid-template-columns: 1fr;
+    .proches,
+    .renove {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .passage {
+      grid-column: 1;
+      grid-row: auto;
+      position: static;
     }
   }
 
   @media (max-width: 600px) {
+    .competences > div {
+      grid-template-columns: 1fr;
+    }
+
     .metiers {
       grid-template-columns: 1fr;
     }

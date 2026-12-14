@@ -3,13 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EntetePage from '../components/EntetePage.astro';
 import ImageSlot from '../components/ImageSlot.astro';
 import Associations from '../components/Associations.astro';
+import Solidarite from '../components/Solidarite.astro';
+import JourneeCulturelle from '../components/JourneeCulturelle.astro';
 import BandePhotos from '../components/BandePhotos.astro';
 import { etablissement as e } from '../data/etablissement';
 
 const v = e.vieEtudiante;
 
 // Photos de la bande défilante. Une sur deux est en arche droite (1re, 3e…) : y placer celles qui ont de la marge au-dessus des têtes.
-const photos = ['VIE-06', 'VIE-07', 'VIE-11', 'VIE-14', 'VIE-09', 'VIE-12', 'VIE-08', 'ACC-08', 'VIE-13', 'VIE-02'];
+const photos = ['VIE-08', 'VIE-09', 'VIE-11', 'VIE-07', 'ADM-01', 'VIE-12', 'VIE-13', 'VIE-15', 'VIE-02', 'VIE-14'];
 
 // Icônes des services, dans l'ordre de la liste : livre, ordinateur, couverts, mains jointes
 const icones = [
@@ -43,6 +45,15 @@ const icones = [
     </div>
   </section>
 
+  <!-- Octobre rose et Novembre bleu -->
+  <section class="campagnes" id="campagnes">
+    <div class="conteneur entete-section" data-revele>
+      <h2>Mobilisés pour la santé</h2>
+      <p>Les étudiants portent les couleurs de deux grandes campagnes de prévention.</p>
+    </div>
+    <Solidarite campagnes={v.campagnes} />
+  </section>
+
   <!-- Événements et photos du campus -->
   <section class="section-bleue sur-fonce">
     <div class="conteneur">
@@ -60,6 +71,9 @@ const icones = [
     </div>
     <BandePhotos photos={photos} titre="La vie du campus en images" />
   </section>
+
+  <!-- Journée culturelle -->
+  <JourneeCulturelle journee={v.journeeCulturelle} />
 
   <!-- Accompagnement : un escalier vers l'emploi -->
   <section class="section section-marches">
@@ -82,7 +96,7 @@ const icones = [
   <section class="section section-douce">
     <div class="conteneur services">
       <div class="arche cadre-image" data-revele="zoom">
-        <ImageSlot id="VIE-05" format="paysage" sujet="Bibliothèque ou salle informatique avec des étudiants au travail" />
+        <ImageSlot id="VIE-05" format="paysage" sujet="Étudiantes au travail à la bibliothèque" />
       </div>
       <div>
         <h2 class="titre-services" data-revele>Des services au quotidien</h2>
@@ -107,6 +121,12 @@ const icones = [
 </BaseLayout>
 
 <style>
+  /* ---------- Octobre rose et Novembre bleu ---------- */
+  .campagnes .entete-section {
+    max-width: var(--largeur);
+    margin-bottom: var(--e-4);
+  }
+
   /* ---------- Événements ---------- */
   .section-bleue {
     padding-block: var(--e-6);

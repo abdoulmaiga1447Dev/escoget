@@ -3,11 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntetePage from '../../components/EntetePage.astro';
 import ImageSlot from '../../components/ImageSlot.astro';
 import { etablissement } from '../../data/etablissement';
-import { formations, domaines, niveaux, type Niveau } from '../../data/formations';
+import { formations, domaines, niveaux, niveauxUfr } from '../../data/formations';
 
 const resume = (domaine: string) => {
   const liste = formations.filter((f) => f.domaine === domaine);
-  return (['BTS', 'Licence', 'Master'] as Niveau[])
+  return niveauxUfr
     .map((n) => [n, liste.filter((f) => f.niveau === n).length] as const)
     .filter(([, nb]) => nb > 0)
     .map(([n, nb]) => `${nb} ${nb > 1 ? niveaux[n].libelle.replace(/(\w+) (\w+)/, '$1s $2s') : niveaux[n].libelle}`)
@@ -20,11 +20,15 @@ const resume = (domaine: string) => {
   description="Les trois UFR de l’Université ESCOGET : science économique et gestion ; droit, science administrative et politique ; science et technologie."
 >
   <EntetePage
-    titre="Trois UFR, du BTS au Master"
+    titre="Trois UFR, de la Licence au Master"
     surtitre="Nos UFR"
-    intro="L’Université ESCOGET organise ses formations en trois unités de formation et de recherche (UFR), chacune consacrée à un grand domaine."
+    intro="L’Université ESCOGET organise ses Licences et ses Masters en trois unités de formation et de recherche (UFR), chacune consacrée à un grand domaine."
     ariane={[{ libelle: 'UFR' }]}
-  />
+  >
+    <a class="bouton bouton-principal vers-autres entree" style="--delai:0.18s" href="/autres-formations">
+      Autres formations <span class="fleche" aria-hidden="true">→</span>
+    </a>
+  </EntetePage>
 
   <section class="section">
     <div class="conteneur liste">
@@ -45,9 +49,37 @@ const resume = (domaine: string) => {
       }
     </div>
   </section>
+
+  <section class="ailleurs">
+    <div class="conteneur" data-revele>
+      <h2>Votre formation n’est pas dans cette liste ?</h2>
+      <a class="bouton bouton-principal" href="/autres-formations">Voir les autres formations</a>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
+  .vers-autres {
+    margin-top: var(--e-4);
+  }
+
+  .vers-autres:hover .fleche {
+    transform: translateX(4px);
+  }
+
+  .ailleurs {
+    padding-block: var(--e-5);
+    background: var(--bleu-clair);
+  }
+
+  .ailleurs .conteneur {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+  }
+
   .liste {
     display: grid;
     gap: var(--e-6);

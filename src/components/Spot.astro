@@ -1,0 +1,268 @@
+---
+/**
+ * Spot de l'Université : bande bleu nuit, le film à droite déborde sur la section suivante.
+ * Rien n'est téléchargé avant le clic (preload="none"), pour ménager les forfaits mobiles.
+ * À la fin du film, un panneau propose de passer à l'action. Sans JavaScript : lecteur du navigateur.
+ */
+import { etablissement } from '../data/etablissement';
+
+const { spot } = etablissement;
+---
+
+<section class="spot sur-fonce" id="spot" aria-labelledby="spot-titre">
+  <div class="conteneur grille">
+    <div class="texte" data-revele>
+      <p class="surtitre">{spot.surtitre}</p>
+      <h2 id="spot-titre">{spot.titre}</h2>
+      <p class="intro">{spot.texte}</p>
+    </div>
+
+    <div class="cadre" data-spot data-revele>
+      <video controls playsinline preload="none" poster={spot.couverture} width="960" height="528" aria-label={spot.description}>
+        {/* WebM en premier : Firefox sous Linux peut lire l'image du MP4 sans son audio AAC. Le MP4 sert aux anciens Safari. */}
+        <source src={`${spot.video}.webm`} type='video/webm; codecs="vp9, opus"' />
+        <source src={`${spot.video}.mp4`} type="video/mp4" />
+      </video>
+
+      <button class="lancer" type="button" hidden>
+        <span class="rond" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2Z" /></svg>
+        </span>
+        <span class="libelle">Regarder le spot <small>{spot.duree}</small></span>
+      </button>
+
+      <div class="fin" hidden>
+        <p>Et vous, où <span class="insecable">ferez-vous</span> vos études ?</p>
+        <div class="choix">
+          <a class="bouton bouton-principal" href="/admissions#preinscription">Demander une admission</a>
+          <button class="bouton bouton-secondaire" type="button" data-revoir>Revoir le spot</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spot]').forEach((cadre) => {
+    const video = cadre.querySelector('video')!;
+    const lancer = cadre.querySelector<HTMLButtonElement>('.lancer')!;
+    const fin = cadre.querySelector<HTMLElement>('.fin')!;
+
+    const lire = () => {
+      lancer.hidden = true;
+      fin.hidden = true;
+      video.controls = true;
+      video.focus({ preventScroll: true });
+      // Lecture refusée par le navigateur : les commandes du lecteur restent disponibles
+      video.play().catch(() => {});
+    };
+
+    video.controls = false;
+    lancer.hidden = false;
+    lancer.addEventListener('click', lire);
+    cadre.querySelector('[data-revoir]')!.addEventListener('click', () => {
+      video.currentTime = 0;
+      lire();
+    });
+    video.addEventListener('play', () => (fin.hidden = true));
+    video.addEventListener('ended', () => {
+      // En plein écran, le panneau serait caché derrière le film
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      video.controls = false;
+      fin.hidden = false;
+    });
+  });
+</script>
+
+<style>
+  .spot {
+    --debord: var(--e-5);
+    position: relative;
+    z-index: 1;
+    margin-bottom: var(--debord);
+    padding-top: var(--e-6);
+    background: var(--bleu);
+    color: #fff;
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: var(--e-6);
+    align-items: center;
+  }
+
+  .texte {
+    padding-bottom: var(--e-6);
+  }
+
+  .surtitre {
+    color: #ff8a8a;
+  }
+
+  h2 {
+    margin-top: var(--e-2);
+    color: #fff;
+    text-wrap: balance;
+  }
+
+  .intro {
+    margin-top: var(--e-3);
+    font-size: var(--taille-l);
+    color: rgb(255 255 255 / 0.85);
+    text-wrap: pretty;
+  }
+
+  .cadre {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: calc(var(--debord) * -1);
+    aspect-ratio: 960 / 528;
+    border-radius: var(--rayon);
+    background: #000;
+    box-shadow: 0 1.5rem 3rem -1rem rgb(9 20 59 / 0.45);
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Toute la couverture est cliquable */
+  .lancer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--e-2);
+    width: 100%;
+    padding: clamp(1rem, 2.4vw, 1.75rem);
+    border: 0;
+    background: linear-gradient(transparent 45%, rgb(9 20 59 / 0.82));
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lancer[hidden],
+  .fin[hidden] {
+    display: none;
+  }
+
+  .rond {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(3.5rem, 6vw, 4.75rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--rouge);
+    transition: transform 0.25s var(--ease-out), background-color 0.2s ease;
+  }
+
+  .rond svg {
+    width: 46%;
+    fill: currentColor;
+  }
+
+  .libelle {
+    align-self: flex-end;
+    font-size: var(--taille-l);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    padding-bottom: clamp(0.25rem, 0.7vw, 0.75rem);
+  }
+
+  .libelle small {
+    display: block;
+    font-size: var(--taille-s);
+    font-weight: 450;
+    letter-spacing: 0;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .lancer:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+
+  .lancer:active .rond {
+    transform: scale(0.95);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lancer:hover .rond {
+      transform: scale(1.07);
+    }
+  }
+
+  .fin {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--e-3);
+    padding: var(--e-2);
+    background: rgb(9 20 59 / 0.96);
+    text-align: center;
+  }
+
+  .fin p {
+    font-size: var(--taille-xl);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .insecable {
+    white-space: nowrap;
+  }
+
+  .choix {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 960px) {
+    .spot {
+      --debord: var(--e-4);
+      padding-top: var(--e-5);
+    }
+
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--e-4);
+    }
+
+    .texte {
+      padding-bottom: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .fin {
+      gap: var(--e-2);
+    }
+
+    .fin p {
+      font-size: var(--taille-l);
+    }
+
+    .choix {
+      gap: 0.5rem;
+    }
+
+    .choix .bouton {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.9rem;
+    }
+  }
+</style>

@@ -1,0 +1,298 @@
+---
+/**
+ * Page L'Université : à gauche, les deux dates officielles sur la photo du campus teintée de rouge ;
+ * à droite, les conventions avec le monde professionnel. Textes dans etablissement.ts.
+ */
+import ImageSlot from './ImageSlot.astro';
+import { etablissement as e } from '../data/etablissement';
+---
+
+<section class="duo" id="reconnaissance">
+  <div class="etat sur-fonce">
+    <div class="campus" data-revele="fondu">
+      <ImageSlot id="CON-01" alt="" sujet="" />
+    </div>
+    <div class="contenu">
+      <h2 data-revele>Un établissement reconnu par l’État</h2>
+      <ol class="dates">
+        {
+          e.reconnaissance.map((d) => (
+            <li data-revele>
+              <span class="an">{d.annee}</span>
+              <span class="fait">{d.texte}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <div class="metiers">
+    <div class="contenu">
+      <h2 data-revele>Ouverts sur le monde professionnel</h2>
+      <p class="intro" data-revele>{e.conventions.intro}</p>
+      <dl class="buts">
+        {
+          e.conventions.buts.map((b) => (
+            <div data-revele>
+              <dt>{b.debut},</dt>
+              <dd>{b.suite}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="visites">
+      <div class="vue" data-revele="fondu"><ImageSlot id="VIE-13" sujet="Étudiants en visite au port" /></div>
+      <p>Nos étudiants visitent régulièrement des entreprises de premier plan : {e.visitesEntreprises.join(', ')}.</p>
+      <div class="vue" data-revele="fondu"><ImageSlot id="VIE-10" sujet="Étudiante sur un plateau de télévision" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .duo {
+    --gouttiere: 1.25rem;
+    --decalage: 6rem; /* la séparation passe à gauche du milieu : la colonne de droite a plus de texte */
+    display: grid;
+    grid-template-columns: calc(50% - var(--decalage)) 1fr;
+  }
+
+  /* Chaque moitié touche le bord de l'écran, mais son texte reste aligné sur la largeur du site */
+  .contenu {
+    width: 100%;
+  }
+
+  .etat .contenu {
+    position: relative;
+    max-width: calc(var(--largeur) / 2 - var(--decalage) - var(--gouttiere));
+    margin-left: auto;
+    padding-right: var(--e-4);
+  }
+
+  .metiers .contenu {
+    max-width: calc(var(--largeur) / 2 + var(--decalage));
+    padding-right: var(--gouttiere);
+    padding-left: var(--e-6);
+  }
+
+  h2 {
+    font-size: var(--taille-2xl);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  /* ---------- Reconnaissance ---------- */
+  .etat {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 17rem 0 var(--e-6) var(--gouttiere);
+    background: #a80001;
+    color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .etat h2 {
+    color: #fff;
+  }
+
+  .campus {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 26rem;
+  }
+
+  /* La photo prend la teinte du panneau, puis s'y fond vers le bas */
+  .campus::before,
+  .campus::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .campus::before {
+    background: #e0282a;
+    mix-blend-mode: multiply;
+  }
+
+  .campus::after {
+    background: linear-gradient(rgb(168 0 1 / 0.1) 30%, #a80001 94%);
+  }
+
+  .campus :global(.image) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 58% 30%;
+  }
+
+  .dates {
+    display: grid;
+    gap: var(--e-4);
+    margin: var(--e-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dates li {
+    position: relative;
+    display: grid;
+    gap: var(--e-1);
+    padding-left: var(--e-4);
+  }
+
+  /* Le trait relie les deux dates */
+  .dates li::before {
+    content: '';
+    position: absolute;
+    top: 1.3rem;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .dates li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.8rem;
+    bottom: calc(var(--e-4) * -1 - 1.8rem);
+    left: calc(0.5rem - 1px);
+    width: 2px;
+    background: rgb(255 255 255 / 0.55);
+  }
+
+  .an {
+    font-size: clamp(3.5rem, 2rem + 5vw, 6rem);
+    font-weight: 650;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+
+  .fait {
+    font-size: var(--taille-l);
+  }
+
+  /* ---------- Monde professionnel : le texte en haut, les photos en bas jusqu'au bord ---------- */
+  .metiers {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    background: var(--fond-doux);
+  }
+
+  .metiers .contenu {
+    align-self: center;
+    padding-block: var(--e-6) var(--e-5);
+  }
+
+  .intro {
+    margin-top: var(--e-3);
+    font-size: var(--taille-l);
+    line-height: 1.5;
+  }
+
+  .buts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e-4);
+    margin: var(--e-4) 0 0;
+  }
+
+  .buts > div {
+    padding-top: var(--e-2);
+    border-top: 3px solid var(--rouge);
+  }
+
+  dt {
+    font-size: var(--taille-xl);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    color: var(--bleu);
+  }
+
+  dd {
+    margin: 0.4rem 0 0;
+  }
+
+  .visites {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: clamp(19rem, 23vw, 27rem);
+  }
+
+  .vue {
+    overflow: hidden;
+  }
+
+  .vue :global(.image) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 50% 4%;
+  }
+
+  .visites p {
+    display: grid;
+    align-content: center;
+    padding: var(--e-3);
+    background: var(--bleu);
+    color: #fff;
+    font-size: clamp(1.0625rem, 0.6rem + 0.62vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 960px) {
+    .duo {
+      grid-template-columns: 1fr;
+    }
+
+    .etat {
+      padding: 14rem var(--gouttiere) var(--e-5);
+    }
+
+    .campus {
+      height: 21rem;
+    }
+
+    .etat .contenu,
+    .metiers .contenu {
+      max-width: none;
+      padding-inline: 0;
+    }
+
+    .metiers .contenu {
+      padding: var(--e-5) var(--gouttiere);
+    }
+  }
+
+  /* Téléphone : les deux photos côte à côte, la phrase en dessous */
+  @media (max-width: 600px) {
+    .buts {
+      grid-template-columns: 1fr;
+      gap: var(--e-3);
+    }
+
+    .visites {
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: auto;
+    }
+
+    .vue {
+      aspect-ratio: 4 / 5;
+    }
+
+    .visites p {
+      order: 1;
+      grid-column: 1 / -1;
+      padding: var(--e-4) var(--gouttiere);
+    }
+  }
+</style>

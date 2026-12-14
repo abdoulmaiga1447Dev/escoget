@@ -1,5 +1,9 @@
 ---
-/** En-tête des pages intérieures : fil d'Ariane, titre, introduction, image facultative. */
+/**
+ * En-tête des pages intérieures : fil d'Ariane, titre, introduction, image facultative.
+ * - `image` : la photo occupe toute la hauteur jusqu'au bord de l'écran, derrière un bord courbe souligné de rouge.
+ * - `fond` : la photo passe en arrière-plan et se fond dans le bleu, sous le texte (décorative, sans texte alternatif).
+ */
 import ImageSlot from './ImageSlot.astro';
 
 interface Props {
@@ -8,15 +12,27 @@ interface Props {
   intro?: string;
   ariane?: { libelle: string; lien?: string }[];
   image?: { id: string; sujet: string };
+  fond?: string; // code de la photo (ex. FOR-01), sujets plutôt à droite
 }
 
-const { titre, surtitre, intro, ariane = [], image } = Astro.props;
+const { titre, surtitre, intro, ariane = [], image, fond } = Astro.props;
 ---
 
-<section class:list={['entete-page', { 'avec-image': image }]}>
-  <svg class="arc" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M 700 320 Q 1100 -40 1500 120" pathLength="1"></path>
-  </svg>
+<section class:list={['entete-page', 'sur-fonce', { 'avec-image': image, 'avec-fond': fond }]}>
+  {
+    !image && !fond && (
+      <svg class="arc" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 700 320 Q 1100 -40 1500 120" pathLength="1" />
+      </svg>
+    )
+  }
+  {
+    fond && (
+      <div class="fond entree-fondu">
+        <ImageSlot id={fond} alt="" prioritaire sujet="" />
+      </div>
+    )
+  }
   <div class="conteneur grille">
     <div class="texte">
       <nav class="ariane entree-fondu" aria-label="Fil d’Ariane">
@@ -34,14 +50,16 @@ const { titre, surtitre, intro, ariane = [], image } = Astro.props;
       {intro && <p class="intro entree" style="--delai:0.1s">{intro}</p>}
       <slot />
     </div>
-    {
-      image && (
-        <div class="image arche entree-image">
+  </div>
+  {
+    image && (
+      <div class="volet">
+        <div class="photo entree-fondu">
           <ImageSlot id={image.id} format="paysage" prioritaire sujet={image.sujet} />
         </div>
-      )
-    }
-  </div>
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -82,8 +100,104 @@ const { titre, surtitre, intro, ariane = [], image } = Astro.props;
     align-items: center;
   }
 
-  .avec-image .grille {
-    grid-template-columns: 1.1fr 0.9fr;
+  /* Photo d'arrière-plan : nette à droite, elle disparaît dans le bleu vers le texte */
+  .avec-fond {
+    padding-bottom: calc(var(--e-7) + var(--e-2));
+  }
+
+  .avec-fond .intro {
+    max-width: 34rem;
+    text-wrap: balance;
+  }
+
+  .fond {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 76%;
+    isolation: isolate;
+    mask-image: linear-gradient(90deg, transparent, #000 8%); /* fond le bord gauche, sinon il laisse une ligne claire */
+  }
+
+  .fond::before,
+  .fond::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* Teinte les murs blancs en bleu, sinon ils virent au gris */
+  .fond::before {
+    background: #aec1f5;
+    mix-blend-mode: multiply;
+  }
+
+  .fond::after {
+    background: linear-gradient(90deg, var(--bleu) 2%, rgb(9 20 59 / 0.82) 34%, rgb(9 20 59 / 0.28) 74%);
+  }
+
+  .fond :global(.image) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 50% 26%;
+  }
+
+  .avec-image {
+    display: grid;
+    align-items: center;
+    min-height: clamp(28rem, 36vw, 40rem);
+  }
+
+  .avec-image .conteneur {
+    width: 100%;
+  }
+
+  .avec-image .texte {
+    max-width: 47%;
+  }
+
+  /* Le volet rouge dépasse de la photo le long de sa courbe : il dessine le liseré */
+  .volet {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 49%;
+  }
+
+  .volet::before,
+  .photo {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: ellipse(100% 115% at 100% 42%);
+  }
+
+  .volet::before {
+    background: var(--rouge);
+  }
+
+  .photo {
+    left: 0.75rem;
+    clip-path: ellipse(100% 108% at 100% 46%);
+  }
+
+  .photo :global(:is(.image, .emplacement)) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  :global(.anim) .volet::before {
+    animation: volet-arrive 0.8s var(--ease-out) both;
+  }
+
+  @keyframes volet-arrive {
+    from {
+      transform: translateX(30%);
+    }
   }
 
   h1 {
@@ -128,19 +242,55 @@ const { titre, surtitre, intro, ariane = [], image } = Astro.props;
     color: #fff;
   }
 
-  .image :global(.emplacement) {
+  .photo :global(.emplacement) {
     background: rgb(255 255 255 / 0.92);
   }
 
-  .image {
-    aspect-ratio: 5 / 4;
-    max-width: 34rem;
-    justify-self: end;
+  @media (max-width: 860px) {
+    .fond {
+      width: 100%;
+      mask-image: none;
+    }
+
+    .fond::after {
+      background: linear-gradient(rgb(9 20 59 / 0.88), rgb(9 20 59 / 0.8) 60%, rgb(9 20 59 / 0.55));
+    }
   }
 
-  @media (max-width: 860px) {
-    .avec-image .grille {
-      grid-template-columns: 1fr;
+  /* Petit écran : la photo passe sous le texte, sur toute la largeur, courbe en haut */
+  @media (max-width: 1100px) {
+    .avec-image {
+      display: block;
+      min-height: 0;
+      padding-bottom: 0;
+    }
+
+    .avec-image .texte {
+      max-width: none;
+    }
+
+    .volet {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      margin-top: var(--e-4);
+      aspect-ratio: 6 / 5;
+      max-height: 34rem;
+    }
+
+    .volet::before {
+      clip-path: ellipse(115% 100% at 42% 100%);
+    }
+
+    .photo {
+      inset: 0.6rem 0 0;
+      clip-path: ellipse(108% 100% at 46% 100%);
+    }
+
+    @keyframes volet-arrive {
+      from {
+        transform: translateY(20%);
+      }
     }
   }
 </style>

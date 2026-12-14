@@ -62,6 +62,11 @@ html {
   }
 }
 
+/* Arrivée par un lien interne : le titre de la section reste visible sous le menu collant */
+:where(section[id]) {
+  scroll-margin-top: 6rem;
+}
+
 /* Toucher immédiat sur téléphone, sans délai de double-tap */
 a,
 button,

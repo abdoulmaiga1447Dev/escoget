@@ -9,6 +9,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Ouverture from '../components/Ouverture.astro';
+import Spot from '../components/Spot.astro';
 import ImageSlot from '../components/ImageSlot.astro';
 import Temoignage from '../components/Temoignage.astro';
 import { temoignages, provisoire } from '../data/temoignages';
@@ -36,6 +37,9 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
       à la Riviera Palmeraie, à Abidjan. Un établissement reconnu par l’État depuis <strong>1987</strong>.
     </p>
   </section>
+
+  <!-- Le spot : des diplômés en poste, avant le choix de la formation -->
+  <Spot />
 
   <!-- Niveaux de diplôme : une liste lisible, pas des cartes identiques -->
   <section class="section">
@@ -129,7 +133,7 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
     </div>
   </section>
 
-  <!-- Mot du Président -->
+  <!-- Mot du PDG -->
   <section class="president">
     <div class="conteneur president-grille">
       <figure>
@@ -138,7 +142,7 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
         </blockquote>
         <figcaption data-revele>
           <span class="arche president-portrait">
-            <ImageSlot id="ACC-06" format="carre" sujet="Portrait officiel du Président, Dr ELETE AKA" />
+            <ImageSlot id="ACC-06" format="carre" sujet="Portrait officiel du PDG, Dr ELETE AKA" />
           </span>
           <span>
             <strong>{e.president.nom}</strong>
@@ -146,7 +150,7 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
           </span>
         </figcaption>
       </figure>
-      <a class="lien-discret" href="/universite#mot-du-president" data-revele>Lire le mot du Président</a>
+      <a class="lien-discret" href="/universite#mot-du-president" data-revele>Lire le mot du PDG</a>
     </div>
   </section>
 
@@ -162,13 +166,13 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
       </div>
       <div class="vie-galerie">
         <div class="arche vie-1" data-revele>
-          <ImageSlot id="ACC-07" format="portrait" sujet="Remise de diplôme devant la bannière ESCOGET" />
+          <ImageSlot id="SOL-02" format="portrait" sujet="Octobre rose sur le campus" />
         </div>
         <div class="arche vie-2" data-revele>
           <ImageSlot id="ACC-08" format="portrait" sujet="Journées culturelles : étudiants en tenues traditionnelles" />
         </div>
         <div class="arche vie-3" data-revele>
-          <ImageSlot id="ACC-09" format="portrait" sujet="Étudiants concentrés en salle de cours" />
+          <ImageSlot id="SOL-05" format="portrait" sujet="Novembre bleu sur le campus" />
         </div>
       </div>
       <a class="lien-discret" href="/vie-estudiantine">Découvrir la vie estudiantine</a>
@@ -553,6 +557,13 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
     flex: none;
   }
 
+  /* Portrait cadré serré : sans l'agrandissement au défilement, qui couperait le haut de la tête */
+  .president-portrait :global(.image) {
+    scale: none;
+    translate: none;
+    animation: none;
+  }
+
   .lien-discret {
     font-weight: 700;
     text-underline-offset: 0.25em;
@@ -710,7 +721,12 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
 
     .vie-1 {
       grid-column: 1 / -1;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 1 / 1;
+    }
+
+    /* Arche plus large que la photo : on garde le haut, où sont les visages */
+    .vie-1 :global(.image) {
+      object-position: 50% 0;
     }
   }
 </style>

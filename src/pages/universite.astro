@@ -2,14 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntetePage from '../components/EntetePage.astro';
 import ImageSlot from '../components/ImageSlot.astro';
+import Reconnaissance from '../components/Reconnaissance.astro';
 import { etablissement as e } from '../data/etablissement';
+import { textesAlternatifs } from '../data/images';
 
 const anciennete = new Date().getFullYear() - e.creation;
 ---
 
 <BaseLayout
   titre="L’Université"
-  description="Histoire, mission, mot du Président et direction de l’Université ESCOGET, établissement privé d’enseignement supérieur à Abidjan depuis 1986."
+  description="Histoire, mission, mot du PDG et direction de l’Université ESCOGET, établissement privé d’enseignement supérieur à Abidjan depuis 1986."
 >
   <EntetePage
     titre="Une université tournée vers le monde professionnel"
@@ -58,11 +60,11 @@ const anciennete = new Date().getFullYear() - e.creation;
     </div>
   </section>
 
-  <!-- Mot du Président -->
+  <!-- Mot du PDG -->
   <section class="section" id="mot-du-president">
     <div class="conteneur president">
       <div class="president-photo" data-revele="gauche">
-        <div class="arche"><ImageSlot id="ACC-06" format="portrait" sujet="Portrait officiel du Président, Dr ELETE AKA" /></div>
+        <div class="arche"><ImageSlot id="ACC-06" format="portrait" sujet="Portrait officiel du PDG, Dr ELETE AKA" /></div>
         <p class="legende"><strong>{e.president.nom}</strong>{e.president.titre}, {e.nom}</p>
       </div>
       <div class="president-texte" data-revele="droite">
@@ -98,27 +100,26 @@ const anciennete = new Date().getFullYear() - e.creation;
   </section>
 
   <!-- Direction -->
-  <section class="section" id="direction">
-    <div class="conteneur">
-      <div class="entete-section" data-revele>
-        <h2>L’équipe de direction</h2>
-      </div>
-      <ul class="direction">
+  <section class="section section-direction" id="direction">
+    <div class="conteneur direction">
+      <h2 data-revele>À la tête de l’Université</h2>
+      <ul>
         {
           e.direction.map((d) => (
             <li data-revele>
-              <span class="initiales" aria-hidden="true">
-                {d.nom
-                  .replace(/^(Dr|Pr|M\.)\s+/, '')
-                  .split(' ')
-                  .slice(0, 2)
-                  .map((m) => m[0])
-                  .join('')}
-              </span>
-              <div>
-                <strong>{d.nom}</strong>
-                <span>{d.fonction}</span>
+              <div class="portrait">
+                <img
+                  src={`/images/provisoires/${d.photo}.webp`}
+                  alt={textesAlternatifs[d.photo]}
+                  width="720"
+                  height="810"
+                  loading="lazy"
+                />
               </div>
+              <p class="plaque">
+                <strong><span class="grade">{d.grade}</span> {d.nom}</strong>
+                <span class="fonction">{d.fonction}</span>
+              </p>
             </li>
           ))
         }
@@ -126,29 +127,8 @@ const anciennete = new Date().getFullYear() - e.creation;
     </div>
   </section>
 
-  <!-- Reconnaissance et partenaires -->
-  <section class="section section-douce">
-    <div class="conteneur deux">
-      <div data-revele="gauche">
-        <h2>Un établissement reconnu par l’État</h2>
-        <ul class="reconnaissance">
-          <li><strong>Reconnu par l’État</strong> depuis le {e.reconnaissanceEtat}</li>
-          <li><strong>{e.autorisation}</strong></li>
-          <li><strong>Programmes de Master</strong> validés par la commission pédagogique de l’UPESUP-CI</li>
-          <li><strong>Formation continue</strong> : le CFCP est agréé par le FNR depuis 1986 et par le FDFP depuis 1992</li>
-        </ul>
-      </div>
-      <div data-revele="droite">
-        <h2>Ouverts sur le monde professionnel</h2>
-        <ul class="partenaires">
-          {e.partenaires.map((p) => <li><strong>{p.nom}</strong><span>{p.texte}</span></li>)}
-        </ul>
-        <p class="visites">
-          Nos étudiants visitent régulièrement des entreprises de premier plan : {e.visitesEntreprises.join(', ')}.
-        </p>
-      </div>
-    </div>
-  </section>
+  <!-- Reconnaissance de l'État et liens avec les entreprises -->
+  <Reconnaissance />
 </BaseLayout>
 
 <style>
@@ -246,7 +226,7 @@ const anciennete = new Date().getFullYear() - e.creation;
     font-size: var(--taille-s);
   }
 
-  /* Président */
+  /* Mot du PDG */
   .president {
     display: grid;
     grid-template-columns: 0.6fr 1.4fr;
@@ -259,6 +239,13 @@ const anciennete = new Date().getFullYear() - e.creation;
     gap: var(--e-2);
     position: sticky;
     top: 7rem;
+  }
+
+  /* Portrait cadré serré : sans l'agrandissement au défilement, qui couperait le haut de la tête */
+  .president-photo :global(.image) {
+    scale: none;
+    translate: none;
+    animation: none;
   }
 
   .legende {
@@ -336,94 +323,117 @@ const anciennete = new Date().getFullYear() - e.creation;
     color: #fff;
   }
 
-  /* Direction */
+  /* Direction : chaque portrait détouré dépasse de son arche, la plaque du nom passe devant */
+  .section-direction {
+    background: var(--bleu-clair);
+  }
+
   .direction {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--e-3);
+    grid-template-columns: 0.6fr 1.4fr;
+    gap: var(--e-6);
+    align-items: center;
+  }
+
+  .direction h2 {
+    font-size: var(--taille-3xl);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .direction ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .direction li {
-    display: flex;
-    align-items: center;
-    gap: var(--e-2);
-    padding: var(--e-3);
-    border: 1px solid var(--filet);
-    border-radius: var(--rayon);
+  .portrait {
+    position: relative;
+    isolation: isolate;
   }
 
-  .initiales {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    background: var(--bleu);
-    color: #fff;
-    font-weight: 700;
+  /* L'arche : 26 % plus basse que la photo, pour laisser dépasser la tête */
+  .portrait::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 26% 0 0;
+    border-radius: 999px 999px 0 0;
+    background: linear-gradient(#cf0a0b, #8f0001);
   }
 
-  .direction strong {
+  .direction li:nth-child(2) .portrait::before {
+    background: linear-gradient(#22367f, var(--bleu) 70%);
+  }
+
+  .portrait img {
     display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .plaque {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    margin: -3.25rem 1rem 0;
+    padding: 1.1rem 1.25rem 1.2rem;
+    border-radius: var(--rayon);
+    background: #fff;
+    box-shadow: 0 18px 40px -18px rgb(9 20 59 / 0.45);
+  }
+
+  .plaque strong {
+    font-size: 1.375rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
     color: var(--bleu);
   }
 
-  .direction span {
+  .grade {
+    font-weight: 400;
+    color: var(--encre-douce);
+  }
+
+  .fonction {
     font-size: var(--taille-s);
     color: var(--encre-douce);
   }
 
-  /* Reconnaissance et partenaires */
-  .deux {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--e-6);
+  /* Entrée : la personne monte dans son arche, la plaque se pose ensuite */
+  :global(.anim) .direction li:global(.visible) img {
+    animation: portrait-monte 0.9s var(--ease-out) both;
   }
 
-  .deux h2 {
-    margin-block: var(--e-2) var(--e-3);
-    font-size: var(--taille-xl);
+  :global(.anim) .direction li:global(.visible) .plaque {
+    animation: plaque-pose 0.6s var(--ease-out) 0.25s both;
   }
 
-  .reconnaissance,
-  .partenaires {
-    display: grid;
-    gap: var(--e-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  @keyframes portrait-monte {
+    from {
+      clip-path: inset(0 0 9% 0);
+      transform: translateY(9%);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
   }
 
-  .reconnaissance li,
-  .partenaires li {
-    padding: var(--e-2) var(--e-3);
-    background: #fff;
-    border-left: 4px solid var(--bleu);
-    border-radius: 0 var(--rayon) var(--rayon) 0;
-  }
-
-  .partenaires li {
-    display: grid;
-  }
-
-  .partenaires span {
-    font-size: var(--taille-s);
-    color: var(--encre-douce);
-  }
-
-  .visites {
-    margin-top: var(--e-3);
-    color: var(--encre-douce);
+  @keyframes plaque-pose {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
   }
 
   @media (max-width: 960px) {
     .presentation,
     .president,
-    .deux {
+    .direction {
       grid-template-columns: 1fr;
       gap: var(--e-4);
     }
@@ -452,9 +462,16 @@ const anciennete = new Date().getFullYear() - e.creation;
       left: calc(var(--e-4) * -1);
     }
 
-    .vmv,
-    .direction {
+    .vmv {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Téléphone : un portrait par ligne, pour garder les noms lisibles */
+  @media (max-width: 600px) {
+    .direction ul {
+      grid-template-columns: minmax(0, 22rem);
+      gap: var(--e-5);
     }
   }
 </style>

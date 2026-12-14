@@ -1,0 +1,217 @@
+---
+/**
+ * La Journée culturelle : le défilé en grand, puis quatre activités en arches décalées,
+ * sur un fond jaune bordé d'un galon inspiré des pagnes tissés.
+ * Textes dans etablissement.ts, photos dans public/images/provisoires/.
+ */
+import ImageSlot from './ImageSlot.astro';
+
+interface Props {
+  journee: {
+    nom: string;
+    texte: string;
+    edition: string;
+    activites: readonly { nom: string; texte: string; photo: string }[];
+  };
+}
+
+const { journee } = Astro.props;
+const [premiere, ...autres] = journee.activites;
+---
+
+<section class="culture" id="journee-culturelle">
+  <div class="galon" data-revele="fondu" aria-hidden="true"></div>
+  <div class="conteneur">
+    <div class="haut">
+      <div class="titre" data-revele>
+        <h2>{journee.nom}</h2>
+        <p>{journee.texte}</p>
+      </div>
+      <div class="grande" data-revele="fondu">
+        <ImageSlot id={premiere.photo} format="paysage" sujet={premiere.nom} />
+      </div>
+      <div class="legende" data-revele>
+        <h3>{premiere.nom}</h3>
+        <p>{premiere.texte}</p>
+      </div>
+    </div>
+
+    <ul class="activites">
+      {
+        autres.map((a, i) => (
+          <li style={`--k:${i}`} data-revele>
+            <div class="photo">
+              <ImageSlot id={a.photo} format="portrait" sujet={a.nom} />
+            </div>
+            <h3>{a.nom}</h3>
+            <p>{a.texte}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="edition">{journee.edition}</p>
+  </div>
+</section>
+
+<style>
+  .culture {
+    --soleil: #f8ba35;
+    padding-bottom: var(--e-5);
+    background: var(--soleil);
+    color: var(--bleu);
+  }
+
+  /* Galon tissé : quatre motifs qui se répètent */
+  .galon {
+    height: 3.5rem;
+    margin-bottom: var(--e-6);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224 56'%3E%3Cpath fill='%23bf0001' d='M0 0h56v56H0zM112 0h56v56h-56z'/%3E%3Cpath fill='%2309143b' d='M56 0h56v56H56zM168 0h56v56h-56z'/%3E%3Cpath fill='%23fff' d='M28 6l22 22-22 22L6 28z'/%3E%3Cpath fill='%2309143b' d='M28 17l11 11-11 11-11-11z'/%3E%3Cpath fill='%23f8ba35' d='M56 7h56v7H56zM56 21h56v14H56zM56 42h56v7H56zM112 0l14 28-14 28zM168 0l-14 28 14 28zM140 8l10 20-10 20-10-20z'/%3E%3Cpath fill='%23fff' d='M175 0h7v56h-7zM189 0h14v56h-14zM210 0h7v56h-7z'/%3E%3Cpath fill='%23bf0001' d='M168 24h56v8h-56z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
+  }
+
+  .haut {
+    display: grid;
+    grid-template: 'titre photo' 1fr 'legende photo' auto / 5fr 7fr;
+    column-gap: var(--e-5);
+  }
+
+  .titre {
+    grid-area: titre;
+  }
+
+  h2 {
+    font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5rem);
+    font-weight: 650;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+
+  .titre p {
+    max-width: 26rem;
+    margin-top: var(--e-3);
+    font-size: var(--taille-m);
+  }
+
+  .culture p {
+    color: var(--bleu);
+  }
+
+  .grande {
+    grid-area: photo;
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+    border-radius: calc(var(--rayon) * 2.5);
+  }
+
+  .legende {
+    grid-area: legende;
+    max-width: 24rem;
+    padding-top: var(--e-2);
+    border-top: 3px solid var(--rouge);
+  }
+
+  h3 {
+    font-size: var(--taille-l);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .activites {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--e-3);
+    margin: var(--e-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Une colonne sur deux descend d'un cran */
+  .activites li:nth-child(even) {
+    margin-top: var(--e-5);
+  }
+
+  .photo {
+    aspect-ratio: 4 / 5;
+    margin-bottom: var(--e-2);
+    overflow: hidden;
+    border-radius: var(--rayon) var(--rayon) 999px 999px;
+  }
+
+  .activites li:nth-child(even) .photo {
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+  }
+
+  .culture :global(.image) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .legende p {
+    margin-top: 0.25rem;
+  }
+
+  .activites p {
+    margin-top: 0.25rem;
+    font-size: var(--taille-s);
+  }
+
+  .edition {
+    margin-top: var(--e-4);
+    font-size: var(--taille-xs);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .photo:hover :global(.image) {
+      transform: scale(1.05);
+    }
+  }
+
+  /* Le galon se déroule, puis les activités arrivent l'une après l'autre */
+  :global(.anim) .galon.visible {
+    animation: derouler 1.1s var(--ease-in-out) both;
+  }
+
+  :global(.anim) .activites li.visible {
+    animation-delay: calc(var(--k) * 0.09s) !important; /* remplace le délai posé par animations.ts */
+  }
+
+  @keyframes derouler {
+    from {
+      opacity: 1;
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .haut {
+      grid-template: 'titre' auto 'photo' auto 'legende' auto / 1fr;
+      row-gap: var(--e-3);
+    }
+
+    .galon {
+      height: 2.5rem;
+      margin-bottom: var(--e-5);
+    }
+
+    .legende {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .activites {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-4) var(--e-2);
+      margin-top: var(--e-4);
+    }
+
+    .activites li:nth-child(even) {
+      margin-top: var(--e-4);
+    }
+  }
+</style>

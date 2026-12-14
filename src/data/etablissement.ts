@@ -10,8 +10,12 @@ export const etablissement = {
   nom: 'Université ESCOGET',
   nomComplet: 'Université École Supérieure de Commerce, de Gestion et de Technologie',
   creation: 1986,
-  reconnaissanceEtat: '7 mai 1987',
-  autorisation: 'Autorisation d’ouverture N° 547 METFP/DFPIC/KKB',
+  autorisation: 'Autorisation d’ouverture N° 547 METFP/DFPIC/KKB', // affichée dans le pied de page
+  // Dates confirmées par l'Université le 14/12/2026.
+  reconnaissance: [
+    { annee: '1987', texte: 'Reconnu par l’État le 7 mai' },
+    { annee: '2024', texte: 'Devenu université le 24 septembre' },
+  ],
   credo:
     'Pour réussir, il faut avoir de meilleures idées que les autres et ces idées, les mettre en pratique en travaillant plus et mieux que les autres.',
 
@@ -51,7 +55,7 @@ export const etablissement = {
 
   president: {
     nom: 'Dr ELETE AKA',
-    titre: 'Président', // A_CONFIRMER : « Président », « PDG » ou « Directeur Général » selon les documents
+    titre: 'Président-directeur général',
     // Extrait affiché sur l'accueil (2e paragraphe du mot du Président).
     extrait:
       'Un enseignement de base solide est fondamental : il doit permettre à nos jeunes d’apprendre tout au long de leur carrière, grâce à la formation permanente, afin de mieux s’adapter à des métiers qui changent.',
@@ -71,21 +75,20 @@ export const etablissement = {
     'Face à l’impératif de faire reconnaître nos diplômes au plus haut niveau, notre politique éducative s’inspire des grands défis que les entreprises doivent relever pour demeurer dans la compétition internationale.',
   ],
 
+  // Titres confirmés le 14/12/2026.
   direction: [
-    { nom: 'Dr ELETE AKA', fonction: 'Président' }, // A_CONFIRMER : titre exact
-    { nom: 'Pr ASSANDE Adom', fonction: 'Directeur académique, président du Conseil pédagogique et scientifique' }, // A_CONFIRMER : grade
-    { nom: 'M. KADJA Alain', fonction: 'Directeur pédagogique des filières tertiaires' },
-    { nom: 'M. KOPOIN Kopoin Appolinaire', fonction: 'Directeur pédagogique des filières industrielles et technologiques' },
-    { nom: 'M. ELLO Vangah', fonction: 'Directeur administratif et financier' },
-    { nom: 'M. OCHOU Marius Pacôme', fonction: 'Directeur du CFCP' },
+    { photo: 'DIR-01', grade: 'Dr', nom: 'ELETE AKA', fonction: 'Président-directeur général' },
+    { photo: 'DIR-02', grade: 'Pr', nom: 'ASSANDE Adom', fonction: 'Recteur de l’Université' },
   ],
 
-  // Seuls les partenariats concordants entre documents. Les autres (UFHB, Clermont-Ferrand,
-  // entreprises de stage) sont à confirmer avec l'Université.
-  partenaires: [
-    { nom: 'UPESUP-CI', texte: 'Union patronale de l’enseignement supérieur privé de Côte d’Ivoire, qui valide les programmes de Master.' },
-    { nom: 'SIPRA', texte: 'Convention de collaboration depuis 2011 : stages et projets d’étudiants.' },
-  ],
+  // Texte fourni par l'Université le 14/12/2026, orthographe corrigée.
+  conventions: {
+    intro: 'L’Université ESCOGET a signé de nombreuses conventions avec le monde professionnel, pour :',
+    buts: [
+      { debut: 'D’une part', suite: 'adapter constamment le contenu de ses programmes de formation au monde professionnel.' },
+      { debut: 'D’autre part', suite: 'permettre à ses étudiants d’effectuer des stages d’immersion dans le milieu professionnel.' },
+    ],
+  },
 
   visitesEntreprises: ['SIR', 'Fraternité Matin', 'RTI', 'Port Autonome d’Abidjan', 'Nestlé'],
 
@@ -94,16 +97,16 @@ export const etablissement = {
     { annee: '1987', texte: 'Reconnaissance par l’État, le 7 mai.' },
     { annee: '1994', texte: 'Ouverture des filières de gestion : l’école devient l’ESCGE et délocalise des diplômes de troisième cycle avec l’Université Clermont-Ferrand 1.' },
     { annee: '2012', texte: 'Ouverture des filières techniques et industrielles : naissance du Groupe ESCOGET et de l’IHET.' },
-    { annee: '2024', texte: 'L’établissement adopte l’identité Université ESCOGET.' }, // A_CONFIRMER : date du passage en université
+    { annee: '2024', texte: 'L’établissement devient l’Université ESCOGET, le 24 septembre.' },
   ],
 
   // Les trois UFR (voir domaines dans formations.ts). Textes à compléter quand l'Université précisera ses UFR.
   ufr: [
     {
       domaine: 'gestion',
-      image: { id: 'ACC-02', sujet: 'Cours de gestion : étudiants en salle, enseignant au tableau' },
+      image: { id: 'ACC-02', sujet: 'Cours en salle, au tableau' },
       texte:
-        'Forme des techniciens supérieurs, cadres et dirigeants aux métiers de l’économie, du commerce, du management, du marketing, de la communication, de la comptabilité, de la finance, des ressources humaines et de l’entrepreneuriat.',
+        'Forme des cadres et des dirigeants aux métiers de l’économie, du commerce, du management, du marketing, de la communication, de la comptabilité, de la finance, des ressources humaines et de l’entrepreneuriat.',
       pointsForts: [
         'Héritière de l’École Supérieure de Vente, de Marketing et de Management, fondée en 1986',
         'Des cas d’entreprise, des jeux de rôles et des stages chaque année',
@@ -112,16 +115,16 @@ export const etablissement = {
     },
     {
       domaine: 'droit',
-      image: { id: 'ACC-04', sujet: 'Étudiants assistant à une conférence' },
+      image: { id: 'DRO-01', sujet: 'Étudiants à la bibliothèque autour d’un ouvrage' },
       texte:
-        'Forme aux métiers du droit et de l’administration : droit privé et droit public en Licence ; droit des affaires et fiscalité, droit international et humanitaire, droit maritime et portuaire, droit bancaire en Master.',
+        'Forme aux métiers du droit et de l’administration, en Licence et en Master : droit privé, droit public, droit des affaires et fiscalité, droit international et humanitaire, droit maritime et portuaire, droit bancaire.',
       pointsForts: [] as string[],
     },
     {
       domaine: 'technologie',
       image: { id: 'ACC-03', sujet: 'Travaux pratiques en salle informatique' },
       texte:
-        'Forme des techniciens supérieurs, cadres et dirigeants dans les filières technologiques et industrielles : informatique, réseaux et télécoms, électrotechnique, génie civil, environnement.',
+        'Forme des cadres et des dirigeants dans les filières technologiques et industrielles : informatique, réseaux et télécoms, électrotechnique, génie civil, environnement.',
       pointsForts: [
         'Des salles spécialisées : télécommunications, bâtiment, électrotechnique, multimédia',
         'Deux salles informatiques d’environ soixante postes connectés',
@@ -129,6 +132,17 @@ export const etablissement = {
       ],
     },
   ] as const,
+
+  // Spot de l'accueil. Le carton de fin du film d'origine (anciens numéros) a été refait avec les coordonnées actuelles.
+  spot: {
+    surtitre: 'Notre spot en vidéo',
+    titre: '« Où avez-vous fait vos études ? »',
+    texte: 'Ils mènent une réunion, dirigent une équipe, prennent la parole. Leur point commun tient en une réponse.',
+    description: 'Spot de l’Université ESCOGET : de jeunes professionnels au travail',
+    duree: '1 minute, avec le son',
+    video: '/videos/spot-escoget', // deux fichiers : .mp4 et .webm
+    couverture: '/videos/spot-escoget.jpg',
+  },
 
   // Le CFCP n'est pas une UFR : il assure la formation continue et la relation avec les entreprises.
   cfcp: {
@@ -179,6 +193,36 @@ export const etablissement = {
       { nom: 'Sika Invest Challenge', texte: 'Concours autour de l’investissement et de la finance.' },
       { nom: 'Journées culturelles', texte: 'Fêtes, tournois de scrabble et d’échecs, tournoi de football Maracana inter-filières.' },
     ],
+    // Campagnes de santé menées sur le campus (photos des 23 octobre et 27 novembre 2026).
+    campagnes: [
+      {
+        nom: 'Octobre rose',
+        ton: 'rose',
+        texte: 'Tee-shirts roses, ballons et affiches faites main : les étudiants se mobilisent contre le cancer du sein et appellent au dépistage.',
+        photo: 'SOL-01',
+        portrait: 'SOL-02',
+      },
+      {
+        nom: 'Novembre bleu',
+        ton: 'bleu',
+        texte: 'Ruban bleu à la boutonnière, tout le campus s’habille en bleu pour parler du cancer de la prostate et du dépistage.',
+        photo: 'SOL-03',
+        portrait: 'SOL-05',
+      },
+    ],
+    // Journée culturelle : textes tirés des photos de la 4e édition (2023). La première activité a la grande photo.
+    journeeCulturelle: {
+      nom: 'La Journée culturelle',
+      texte: 'Le temps d’une journée, les étudiants font vivre leurs cultures devant un jury et tout le campus.',
+      edition: 'Photos de la 4ᵉ édition, en 2023',
+      activites: [
+        { nom: 'Le défilé', texte: 'Pagnes tissés, perles, feuilles et fibres végétales : les tenues passent une à une sur le tapis rouge.', photo: 'CUL-01' },
+        { nom: 'Les danses', texte: 'Chaque groupe présente sa chorégraphie, en tenue.', photo: 'CUL-02' },
+        { nom: 'Les chants', texte: 'Des voix, des tambours et des maracas.', photo: 'CUL-03' },
+        { nom: 'Les scènes jouées', texte: 'La cour d’un roi, reconstituée par les étudiants.', photo: 'CUL-04' },
+        { nom: 'La cuisine', texte: 'Des plats préparés puis servis au jury.', photo: 'CUL-05' },
+      ],
+    },
     services: [
       { nom: 'Bibliothèque', texte: 'Bibliothèque physique et bibliothèque numérique, avec postes connectés.' },
       { nom: 'Salles informatiques', texte: 'Deux salles d’environ soixante ordinateurs connectés à Internet, Wi-Fi sur le campus.' },

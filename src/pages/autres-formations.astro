@@ -1,0 +1,241 @@
+---
+/** Formations qui ne relèvent pas d'une UFR : les BTS et la formation continue (CFCP). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntetePage from '../components/EntetePage.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import { etablissement } from '../data/etablissement';
+import { formations, type Domaine } from '../data/formations';
+import { reforme } from '../data/bts';
+
+const liste = formations.filter((f) => f.niveau === 'BTS');
+const familles: { titre: string; domaine: Domaine; photo: string }[] = [
+  { titre: 'Gestion et services', domaine: 'gestion', photo: 'BTS-01' },
+  { titre: 'Numérique, industrie et environnement', domaine: 'technologie', photo: 'BTS-02' },
+];
+---
+
+<BaseLayout
+  titre="Autres formations"
+  description="Les formations de l’Université ESCOGET en dehors des UFR : les BTS rénovés et la formation continue."
+>
+  <EntetePage
+    titre="Autres formations"
+    surtitre="En dehors des UFR"
+    intro="Les BTS, pour se former à un métier en deux ans après le baccalauréat, et la formation continue, pour les salariés et les entreprises."
+    ariane={[{ libelle: 'Autres formations' }]}
+    fond="FOR-02"
+  />
+
+  <section class="section" id="bts">
+    <div class="conteneur">
+      <div class="entete-section" data-revele>
+        <h2>{liste.length} BTS</h2>
+        <p>L’offre suit la réforme nationale du BTS, adoptée le 25 novembre 2026 et appliquée à la rentrée {reforme.rentree}.</p>
+      </div>
+
+      {
+        familles.map((fam) => (
+          <div class="famille">
+            <div class="photo" data-revele="fondu">
+              <ImageSlot id={fam.photo} format="portrait" sujet={fam.titre} />
+            </div>
+            <div>
+              <h3 data-revele>{fam.titre}</h3>
+              <ul>
+                {liste
+                  .filter((f) => f.domaine === fam.domaine)
+                  .map((f) => (
+                    <li data-revele>
+                      <a href={`/formations/${f.slug}`}>
+                        <span class="nom">{f.intitule}</span>
+                        <span class="avant">
+                          {f.ancien ? `Remplace ${f.ancien.intitule} (${f.ancien.sigle})` : 'Même nom, programme rénové'}
+                        </span>
+                        <span class="fleche" aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="reforme sur-fonce">
+    <div class="conteneur">
+      <h2 data-revele>La réforme du BTS et vous</h2>
+      <dl>
+        {
+          reforme.questions.map((q) => (
+            <div data-revele>
+              <dt>{q.qui}</dt>
+              <dd>{q.reponse}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="source">
+        Source : <a href={reforme.source}>ministère de l’Enseignement supérieur et de la Recherche scientifique</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur continue" data-revele>
+      <div>
+        <h2>Formation continue</h2>
+        <p>{etablissement.cfcp.texte}</p>
+      </div>
+      <a class="bouton bouton-principal" href={etablissement.cfcp.lien}>Découvrir le {etablissement.cfcp.sigle}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .famille {
+    display: grid;
+    grid-template-columns: 4fr 7fr;
+    gap: var(--e-6);
+    align-items: stretch;
+  }
+
+  .famille + .famille {
+    margin-top: var(--e-6);
+  }
+
+  .photo {
+    min-height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--rayon) * 2.5);
+  }
+
+  .photo :global(.image) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  h3 {
+    margin-bottom: var(--e-2);
+    font-size: var(--taille-2xl);
+    line-height: 1.05;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 3px solid var(--rouge);
+  }
+
+  .famille a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.15rem var(--e-3);
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--filet);
+    color: var(--encre);
+    text-decoration: none;
+    transition: padding 0.3s var(--ease-out), background-color 0.2s ease;
+  }
+
+  .nom {
+    font-size: var(--taille-l);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--bleu);
+  }
+
+  .avant {
+    grid-row: 2;
+    font-size: var(--taille-s);
+    color: var(--encre-douce);
+  }
+
+  .fleche {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 1.4rem;
+    color: var(--rouge);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .famille a:hover {
+      padding-inline: var(--e-2);
+      background: var(--fond-doux);
+    }
+  }
+
+  .reforme {
+    padding-block: var(--e-6);
+    background: var(--bleu);
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .reforme h2 {
+    color: #fff;
+  }
+
+  .reforme dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e-5);
+    margin: var(--e-4) 0;
+  }
+
+  .reforme dt {
+    font-size: var(--taille-l);
+    font-weight: 650;
+    line-height: 1.3;
+    color: #fff;
+  }
+
+  .reforme dd {
+    margin: var(--e-1) 0 0;
+  }
+
+  .source {
+    font-size: var(--taille-s);
+  }
+
+  .source a {
+    color: #fff;
+  }
+
+  .continue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-4);
+  }
+
+  .continue p {
+    max-width: 42rem;
+    margin-top: var(--e-2);
+    color: var(--encre-douce);
+  }
+
+  @media (max-width: 860px) {
+    .famille {
+      grid-template-columns: 1fr;
+      gap: var(--e-3);
+    }
+
+    .photo {
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+    }
+
+    .reforme dl {
+      grid-template-columns: 1fr;
+      gap: var(--e-3);
+    }
+  }
+</style>

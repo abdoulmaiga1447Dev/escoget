@@ -16,6 +16,7 @@ export interface Formation {
   niveau: Niveau;
   domaine: Domaine;
   fiche: 'detaillee' | 'courte';
+  ancien?: { intitule: string; sigle: string }; // BTS : nom avant la réforme de 2026
 }
 
 export const niveaux: Record<Niveau, { libelle: string; duree: string; acces: string }> = {
@@ -33,19 +34,21 @@ export const domaines: Record<Domaine, { libelle: string; ufr: string; slug: str
 
 export const ordreDomaines: Domaine[] = ['gestion', 'droit', 'technologie'];
 
+// Les UFR ne délivrent que la Licence et le Master. Les BTS gardent un domaine, mais ne relèvent d'aucune UFR.
+export const niveauxUfr: Niveau[] = ['Licence', 'Master'];
+
 export const formations: Formation[] = [
-  // BTS — filières tertiaires
-  { slug: 'bts-ressources-humaines-communication', intitule: 'Ressources humaines et communication', sigle: 'RHCOM', niveau: 'BTS', domaine: 'gestion', fiche: 'courte' },
-  { slug: 'bts-gestion-commerciale', intitule: 'Gestion commerciale', sigle: 'GESCOM', niveau: 'BTS', domaine: 'gestion', fiche: 'courte' },
-  { slug: 'bts-finance-comptabilite-gestion', intitule: 'Finance, comptabilité et gestion des entreprises', sigle: 'FCGE', niveau: 'BTS', domaine: 'gestion', fiche: 'courte' },
-  { slug: 'bts-logistique-transport', intitule: 'Logistique et transport', sigle: 'LOG', niveau: 'BTS', domaine: 'gestion', fiche: 'courte' },
-  // BTS — filières industrielles
-  { slug: 'bts-informatique-developpeur-application', intitule: 'Informatique, développeur d’application', sigle: 'IDA', niveau: 'BTS', domaine: 'technologie', fiche: 'courte' },
-  { slug: 'bts-reseaux-informatiques-telecommunication', intitule: 'Réseaux informatiques et télécommunication', sigle: 'RIT', niveau: 'BTS', domaine: 'technologie', fiche: 'courte' },
-  { slug: 'bts-electrotechnique-maintenance-industrielle', intitule: 'Électrotechnique et maintenance industrielle', sigle: 'ELT', niveau: 'BTS', domaine: 'technologie', fiche: 'courte' },
-  { slug: 'bts-systemes-electroniques-industriels', intitule: 'Systèmes électroniques industriels', sigle: 'SEI', niveau: 'BTS', domaine: 'technologie', fiche: 'courte' },
-  { slug: 'bts-genie-civil-batiment', intitule: 'Génie civil, option bâtiment', sigle: 'GBAT', niveau: 'BTS', domaine: 'technologie', fiche: 'courte' },
-  { slug: 'bts-gestion-environnement-ressources-naturelles', intitule: 'Gestion de l’environnement et des ressources naturelles', sigle: 'GERNA', niveau: 'BTS', domaine: 'technologie', fiche: 'courte' },
+  // BTS rénovés (réforme du 25/11/2026, voir bts.ts). « ancien » : la filière remplacée.
+  { slug: 'bts-comptabilite-gestion', intitule: 'Comptabilité et gestion', sigle: 'CG', niveau: 'BTS', domaine: 'gestion', fiche: 'detaillee', ancien: { intitule: 'Finance, comptabilité et gestion des entreprises', sigle: 'FCGE' } },
+  { slug: 'bts-management-commercial-operationnel', intitule: 'Management commercial opérationnel', sigle: 'MCO', niveau: 'BTS', domaine: 'gestion', fiche: 'detaillee', ancien: { intitule: 'Gestion commerciale', sigle: 'GESCOM' } },
+  { slug: 'bts-support-action-manageriale', intitule: 'Support à l’action managériale', sigle: 'SAM', niveau: 'BTS', domaine: 'gestion', fiche: 'detaillee', ancien: { intitule: 'Ressources humaines et communication', sigle: 'RHCOM' } },
+  { slug: 'bts-gestion-transports-logistique', intitule: 'Gestion des transports et logistique', sigle: 'GTL', niveau: 'BTS', domaine: 'gestion', fiche: 'detaillee', ancien: { intitule: 'Logistique et transport', sigle: 'LOG' } },
+  { slug: 'bts-sio-slam', intitule: 'Services informatiques aux organisations, option SLAM', sigle: 'SLAM', niveau: 'BTS', domaine: 'technologie', fiche: 'detaillee', ancien: { intitule: 'Informatique, développeur d’application', sigle: 'IDA' } },
+  { slug: 'bts-sio-sisr', intitule: 'Services informatiques aux organisations, option SISR', sigle: 'SISR', niveau: 'BTS', domaine: 'technologie', fiche: 'detaillee', ancien: { intitule: 'Réseaux informatiques et télécommunication', sigle: 'RIT' } },
+  { slug: 'bts-fluides-energies-domotique', intitule: 'Fluides, énergies, domotique', sigle: 'FED', niveau: 'BTS', domaine: 'technologie', fiche: 'detaillee', ancien: { intitule: 'Électrotechnique et maintenance industrielle', sigle: 'ELT' } },
+  { slug: 'bts-electronique', intitule: 'Électronique', sigle: 'ELEC', niveau: 'BTS', domaine: 'technologie', fiche: 'detaillee', ancien: { intitule: 'Systèmes électroniques industriels', sigle: 'SEI' } },
+  { slug: 'bts-genie-civil-batiment', intitule: 'Génie civil, option bâtiment', sigle: 'GCB', niveau: 'BTS', domaine: 'technologie', fiche: 'detaillee' }, // même nom, programme rénové
+  { slug: 'bts-gestion-protection-nature', intitule: 'Gestion et protection de la nature', sigle: 'GPN', niveau: 'BTS', domaine: 'technologie', fiche: 'detaillee', ancien: { intitule: 'Gestion de l’environnement et des ressources naturelles', sigle: 'GERNA' } },
 
   // Licences — UFR de science économique et de gestion
   { slug: 'licence-sciences-economiques', intitule: 'Sciences économiques', niveau: 'Licence', domaine: 'gestion', fiche: 'courte' },
