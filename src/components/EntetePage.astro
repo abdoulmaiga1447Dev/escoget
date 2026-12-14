@@ -37,7 +37,7 @@ const { titre, surtitre, intro, ariane = [], image } = Astro.props;
     {
       image && (
         <div class="image arche entree-image">
-          <ImageSlot id={image.id} format="paysage" sujet={image.sujet} />
+          <ImageSlot id={image.id} format="paysage" prioritaire sujet={image.sujet} />
         </div>
       )
     }

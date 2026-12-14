@@ -1,0 +1,213 @@
+---
+/**
+ * Transition entre les pages. Le menu reste visible en permanence.
+ * 1. Au clic, la page s'efface vers le blanc et des arcades (motif du site) se tracent
+ *    dans les coins du bas.
+ * 2. La page suivante se charge derrière (vraie navigation, adresses normales).
+ * 3. Les arcades s'effacent dans le même mouvement et la nouvelle page apparaît en fondu.
+ *
+ * Classes posées sur <html> : t-depart (1), t-attente (2, posée par BaseLayout avant le
+ * premier affichage), t-sortie (3), t-contenu (les animations de la page attendent).
+ * Pas de transition sans JavaScript, ni si l'utilisateur a demandé moins d'animations.
+ */
+---
+
+<div class="transition" aria-hidden="true">
+  <svg class="arcade arcade-gauche" viewBox="0 0 400 420">
+    <path class="a1" d="M 30 420 V 200 A 170 170 0 0 1 370 200 V 420" pathLength="1"></path>
+    <path class="a2" d="M 80 420 V 200 A 120 120 0 0 1 320 200 V 420" pathLength="1"></path>
+    <path class="a3" d="M 116 420 V 200 A 84 84 0 0 1 284 200 V 420" pathLength="1"></path>
+  </svg>
+  <svg class="arcade arcade-droite" viewBox="0 0 400 420">
+    <path class="a1" d="M 370 420 V 200 A 170 170 0 0 0 30 200 V 420" pathLength="1"></path>
+    <path class="a2" d="M 320 420 V 200 A 120 120 0 0 0 80 200 V 420" pathLength="1"></path>
+    <path class="a3" d="M 284 420 V 200 A 84 84 0 0 0 116 200 V 420" pathLength="1"></path>
+  </svg>
+</div>
+
+<script is:inline>
+  (function () {
+    var DEPART = 950; // ms : la page s'efface et les arcades se tracent
+    var PAUSE = 100; // ms : arcades complètes avant de repartir
+    var REVEIL = 380; // ms : les titres de la nouvelle page commencent à s'animer
+    var SORTIE = 1000; // ms : les arcades s'effacent et la page apparaît
+
+    var racine = document.documentElement;
+    var enCours = false;
+    function ranger() {
+      racine.classList.remove('t-depart', 't-attente', 't-sortie', 't-contenu');
+      enCours = false;
+    }
+
+    // Arrivée depuis une autre page du site
+    if (racine.classList.contains('t-attente')) {
+      enCours = true;
+      var sortir = function () {
+        setTimeout(function () {
+          racine.classList.remove('t-attente');
+          racine.classList.add('t-sortie');
+          setTimeout(function () { racine.classList.remove('t-contenu'); }, REVEIL);
+          setTimeout(ranger, SORTIE);
+        }, PAUSE);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sortir, { once: true });
+      else sortir();
+    }
+
+    function sansBarre(chemin) { return chemin.replace(/\/$/, ''); }
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!racine.classList.contains('anim')) return;
+      var lien = e.target.closest && e.target.closest('a[href]');
+      if (!lien || lien.hasAttribute('download') || (lien.target && lien.target !== '_self')) return;
+      var url = new URL(lien.href, window.location.href);
+      if (url.origin !== window.location.origin) return; // site externe, mailto:, tel:
+      if (/\.[a-z0-9]{2,5}$/i.test(url.pathname)) return; // fichier (PDF, image…)
+      if (sansBarre(url.pathname) === sansBarre(window.location.pathname) && url.search === window.location.search) {
+        // Déjà sur la page : simple défilement jusqu'à l'ancre, sans recharger
+        if (url.hash && url.pathname !== window.location.pathname) {
+          e.preventDefault();
+          window.location.hash = url.hash;
+        }
+        return;
+      }
+      e.preventDefault();
+      if (enCours) return;
+      enCours = true;
+      // Sur téléphone, le menu déroulant se referme
+      var menu = document.querySelector('.ouvrir-menu[aria-expanded="true"]');
+      if (menu) menu.click();
+      racine.classList.add('t-depart');
+      setTimeout(function () {
+        try { sessionStorage.setItem('transition', String(Date.now())); } catch (err) {}
+        window.location.href = url.href;
+      }, DEPART);
+      setTimeout(ranger, 9000); // réseau coupé : on rend la page au visiteur
+    });
+
+    // Retour arrière : le navigateur peut réafficher la page telle qu'on l'a quittée
+    window.addEventListener('pageshow', function (e) { if (e.persisted) ranger(); });
+  })();
+</script>
+
+<style is:global>
+  .transition {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40; /* sous le menu (50), au-dessus de la page */
+    overflow: hidden;
+    background: #fff;
+  }
+
+  :is(.t-depart, .t-attente, .t-sortie) .transition {
+    display: block;
+  }
+
+  .arcade {
+    position: absolute;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    overflow: visible;
+  }
+
+  .arcade-gauche {
+    left: 0;
+    height: min(62vh, 78vw);
+    transform: translateX(-34%);
+  }
+
+  .arcade-droite {
+    right: 0;
+    height: min(40vh, 50vw);
+    transform: translateX(26%);
+  }
+
+  .arcade path {
+    fill: none;
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 1.01;
+  }
+
+  .arcade .a1 {
+    stroke: var(--bleu);
+    stroke-width: 52;
+    --rang: 0;
+  }
+
+  .arcade .a2 {
+    stroke: var(--rouge);
+    stroke-width: 20;
+    --rang: 1;
+  }
+
+  .arcade .a3 {
+    stroke: #b8c3de;
+    stroke-width: 12;
+    --rang: 2;
+  }
+
+  .arcade-droite path {
+    --retard: 90ms;
+  }
+
+  /* 1. La page s'efface, les arcades se tracent */
+  .t-depart .transition {
+    animation: t-voile 0.4s ease both;
+  }
+
+  .t-depart .arcade path {
+    animation: t-trace 0.62s cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation-delay: calc(140ms + var(--rang) * 55ms + var(--retard, 0ms));
+  }
+
+  /* 2. Arcades complètes pendant le chargement */
+  .t-attente .arcade path {
+    stroke-dashoffset: 0;
+  }
+
+  /* 3. Les arcades finissent leur course, la page apparaît */
+  .t-sortie .transition {
+    pointer-events: none;
+    animation: t-voile 0.5s ease 0.38s reverse both;
+  }
+
+  .t-sortie .arcade path {
+    animation: t-efface 0.6s cubic-bezier(0.6, 0, 0.4, 1) both;
+    animation-delay: calc(var(--rang) * 45ms + var(--retard, 0ms));
+  }
+
+  /* Les animations d'entrée de la page attendent qu'elle redevienne visible */
+  .t-contenu main * {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes t-voile {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes t-trace {
+    from {
+      stroke-dashoffset: 1.01;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes t-efface {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -1.01;
+    }
+  }
+</style>

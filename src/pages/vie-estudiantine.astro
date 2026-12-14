@@ -2,9 +2,22 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntetePage from '../components/EntetePage.astro';
 import ImageSlot from '../components/ImageSlot.astro';
+import Associations from '../components/Associations.astro';
+import BandePhotos from '../components/BandePhotos.astro';
 import { etablissement as e } from '../data/etablissement';
 
 const v = e.vieEtudiante;
+
+// Photos de la bande défilante. Une sur deux est en arche droite (1re, 3e…) : y placer celles qui ont de la marge au-dessus des têtes.
+const photos = ['VIE-06', 'VIE-07', 'VIE-11', 'VIE-14', 'VIE-09', 'VIE-12', 'VIE-08', 'ACC-08', 'VIE-13', 'VIE-02'];
+
+// Icônes des services, dans l'ordre de la liste : livre, ordinateur, couverts, mains jointes
+const icones = [
+  ['M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5Z', 'M12 6.5v13'],
+  ['M4 5h16v10.5H4Z', 'M2.5 19.5h19', 'M9.5 10.5 8 12l1.5 1.5', 'M14.5 10.5 16 12l-1.5 1.5'],
+  ['M7 3v18', 'M4 3v5a3 3 0 0 0 6 0V3', 'M17 21v-7h-2.5V7c0-2.5 1.200-4 2.5-4Z'],
+  ['M12 4v9', 'M12 13c0 3-2 4-4 4.5L5 20.5 2.5 18l3-3.5 2-6C8.5 6 10.5 4 12 4c1.5 0 3.5 2 4.5 4.5l2 6 3 3.5-2.5 2.5-3-3c-2-.5-4-1.5-4-4.5Z'],
+];
 ---
 
 <BaseLayout
@@ -26,83 +39,67 @@ const v = e.vieEtudiante;
         <h2>S’engager dans une association</h2>
         <p>Animées par les étudiants et réunies au sein de l’{v.bureau}, les associations ESCO couvrent tous les centres d’intérêt.</p>
       </div>
-      <ul class="associations">
+      <Associations associations={v.associations} />
+    </div>
+  </section>
+
+  <!-- Événements et photos du campus -->
+  <section class="section-bleue sur-fonce">
+    <div class="conteneur">
+      <h2 class="titre-evenements" data-revele>Les événements de l’année</h2>
+      <ol class="liste-evenements">
         {
-          v.associations.map((a) => (
+          v.evenements.map((ev) => (
             <li data-revele>
-              <span class="sigle" aria-hidden="true">{a.nom.replace(/^L’/, '').replace('ESCO-', '').replace('ESCO’', '').slice(0, 3)}</span>
-              <strong>{a.nom}</strong>
-              <span>{a.texte}</span>
+              <h3>{ev.nom}</h3>
+              <p>{ev.texte}</p>
             </li>
           ))
         }
-      </ul>
+      </ol>
     </div>
+    <BandePhotos photos={photos} titre="La vie du campus en images" />
   </section>
 
-  <!-- Événements -->
-  <section class="section section-bleue sur-fonce">
-    <div class="conteneur evenements">
-      <div class="evenements-texte">
-        <div class="entete-section" data-revele>
-          <h2>Les événements de l’année</h2>
-        </div>
-        <ol class="liste-evenements">
-          {
-            v.evenements.map((ev) => (
-              <li data-revele>
-                <h3>{ev.nom}</h3>
-                <p>{ev.texte}</p>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-      <div class="galerie">
-        <div class="arche cadre-image haute" data-revele="zoom">
-          <ImageSlot id="VIE-02" format="portrait" sujet="Remise de prix ou de diplômes : étudiant recevant une distinction sur scène" />
-        </div>
-        <div class="arche cadre-image" data-revele="zoom">
-          <ImageSlot id="VIE-03" format="carre" sujet="Équipe d’étudiants concentrée sur une compétition de gestion, autour d’un ordinateur" />
-        </div>
-        <div class="arche cadre-image" data-revele="zoom">
-          <ImageSlot id="VIE-04" format="carre" sujet="Tournoi de football entre étudiants, action de jeu" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Accompagnement -->
-  <section class="section">
+  <!-- Accompagnement : un escalier vers l'emploi -->
+  <section class="section section-marches">
     <div class="conteneur">
-      <div class="entete-section" data-revele>
-        <h2>Accompagnés jusqu’à l’emploi</h2>
-      </div>
-      <div class="cartes">
+      <h2 class="titre-marches" data-revele>Accompagnés jusqu’à l’emploi</h2>
+      <ol class="marches">
         {
-          v.accompagnement.map((a) => (
-            <article data-revele>
+          v.accompagnement.map((a, i) => (
+            <li style={`--k:${i}`} data-revele>
               <h3>{a.nom}</h3>
               <p>{a.texte}</p>
-            </article>
+            </li>
           ))
         }
-      </div>
+      </ol>
     </div>
   </section>
 
   <!-- Services -->
   <section class="section section-douce">
     <div class="conteneur services">
-      <div class="arche cadre-image" data-revele="gauche">
+      <div class="arche cadre-image" data-revele="zoom">
         <ImageSlot id="VIE-05" format="paysage" sujet="Bibliothèque ou salle informatique avec des étudiants au travail" />
       </div>
-      <div data-revele="droite">
-        <div class="entete-section">
-          <h2>Des services au quotidien</h2>
-        </div>
+      <div>
+        <h2 class="titre-services" data-revele>Des services au quotidien</h2>
         <ul class="liste-services">
-          {v.services.map((s) => <li><strong>{s.nom}</strong><span>{s.texte}</span></li>)}
+          {
+            v.services.map((s, i) => (
+              <li data-revele>
+                <span class="icone" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">{icones[i % icones.length].map((d) => <path d={d} />)}</svg>
+                </span>
+                <div>
+                  <h3>{s.nom}</h3>
+                  <p>{s.texte}</p>
+                </div>
+              </li>
+            ))
+          }
         </ul>
       </div>
     </div>
@@ -110,68 +107,12 @@ const v = e.vieEtudiante;
 </BaseLayout>
 
 <style>
-  .associations {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .associations li {
-    display: grid;
-    align-content: start;
-    gap: 0.35rem;
-    padding: var(--e-3);
-    border: 1px solid var(--filet);
-    border-radius: var(--rayon);
-    transition:
-      border-color 0.3s,
-      translate 0.2s ease,
-      box-shadow 0.3s;
-  }
-
-  .associations li:hover {
-    border-color: var(--bleu);
-    translate: 0 -2px;
-    box-shadow: 0 16px 30px -22px rgb(9 20 59 / 0.5);
-  }
-
-  .sigle {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: var(--e-1);
-    border-radius: 50%;
-    background: var(--bleu-clair);
-    color: var(--bleu);
-    font-weight: 750;
-    font-size: var(--taille-xs);
-    letter-spacing: 0.04em;
-    transition:
-      background-color 0.3s,
-      color 0.3s;
-  }
-
-  .associations li:hover .sigle {
-    background: var(--rouge);
-    color: #fff;
-  }
-
-  .associations strong {
-    color: var(--bleu);
-  }
-
-  .associations span:last-child {
-    font-size: var(--taille-s);
-    color: var(--encre-douce);
-  }
-
+  /* ---------- Événements ---------- */
   .section-bleue {
+    padding-block: var(--e-6);
     background: var(--bleu);
     color: rgb(255 255 255 / 0.85);
+    overflow: hidden;
   }
 
   .section-bleue h2,
@@ -179,88 +120,146 @@ const v = e.vieEtudiante;
     color: #fff;
   }
 
-  .surtitre-clair {
-    color: #ff8a8a;
-  }
-
-  .evenements {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--e-6);
-    align-items: center;
+  .titre-evenements {
+    margin-bottom: var(--e-4);
   }
 
   .liste-evenements {
+    margin: 0 0 var(--e-6);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .liste-evenements li {
+    position: relative;
     display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--e-4);
+    align-items: center;
+    padding-block: var(--e-3);
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+    isolation: isolate;
+  }
+
+  /* Au survol, une bande rouge traverse la ligne et le titre avance */
+  .liste-evenements li::before {
+    content: '';
+    position: absolute;
+    inset: -1px calc(50% - 50vw);
+    z-index: -1;
+    background: var(--rouge);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .liste-evenements h3 {
+    font-size: clamp(1.5rem, 1rem + 2.1vw, 2.6rem);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .liste-evenements p {
+    font-size: var(--taille-m);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .liste-evenements li:hover::before {
+      transform: scaleX(1);
+    }
+
+    .liste-evenements li:hover h3 {
+      transform: translateX(1rem);
+    }
+
+    .liste-evenements li:hover p {
+      color: #fff;
+    }
+  }
+
+  /* ---------- Escalier vers l'emploi ---------- */
+  .marches {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .liste-evenements li {
-    padding: var(--e-3) 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.15);
-  }
-
-  .liste-evenements h3 {
-    margin-bottom: 0.3rem;
-  }
-
-  .galerie {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--e-2);
-  }
-
-  .galerie .haute {
-    grid-row: span 2;
-  }
-
-  .galerie :global(.emplacement) {
-    background: rgb(255 255 255 / 0.92);
-  }
-
-  .cadre-image {
-    overflow: hidden;
-    border-radius: var(--rayon);
-  }
-
-  .cadre-image :global(.image),
-  .cadre-image :global(.emplacement) {
-    height: 100%;
-    border-radius: 0;
-    transition: transform 0.4s ease;
-  }
-
-  .cadre-image:hover :global(.image) {
-    transform: scale(1.03);
-  }
-
-  .cartes {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e-3);
-  }
-
-  .cartes article {
+  .marches li {
     display: grid;
     align-content: start;
     gap: var(--e-1);
-    padding-top: var(--e-3);
-    border-top: 3px solid var(--bleu);
+    min-height: calc(11.5rem + var(--k) * 3.75rem);
+    padding: var(--e-3);
+    background: var(--bleu-clair);
   }
 
-  .num {
-    font-size: var(--taille-xl);
-    font-weight: 750;
-    color: var(--rouge);
+  .marches li:first-child {
+    border-radius: var(--rayon) 0 0 var(--rayon);
   }
 
-  .cartes p {
-    color: var(--encre-douce);
+  .marches li:last-child {
+    border-radius: var(--rayon) var(--rayon) var(--rayon) 0;
+  }
+
+  .marches li:nth-child(2) {
+    background: #c5cfe6;
+  }
+
+  .marches li:nth-child(3) {
+    background: var(--bleu);
+  }
+
+  .marches li:nth-child(4) {
+    background: var(--rouge);
+  }
+
+  .marches p {
+    color: var(--encre);
     font-size: var(--taille-s);
   }
 
+  .marches li:nth-child(n + 3) :is(h3, p) {
+    color: #fff;
+  }
+
+  /* Les marches sortent du sol l'une après l'autre */
+  :global(.anim) .marches li.visible {
+    animation: marche-monte 0.75s cubic-bezier(0.3, 0, 0.1, 1) both;
+    animation-delay: calc(var(--k) * 0.16s) !important;
+  }
+
+  :global(.anim) .marches li.visible > * {
+    animation: fondu 0.5s ease both;
+    animation-delay: calc(0.45s + var(--k) * 0.16s);
+  }
+
+  @keyframes marche-monte {
+    from {
+      opacity: 1;
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+
+  /* Le titre occupe la place libre au-dessus des premières marches */
+  @media (min-width: 1001px) {
+    .titre-marches {
+      max-width: 48%;
+      margin-bottom: -4.75rem;
+    }
+  }
+
+  /* ---------- Services ---------- */
   .services {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -268,12 +267,21 @@ const v = e.vieEtudiante;
     align-items: center;
   }
 
-  .services .entete-section {
-    margin-bottom: var(--e-3);
+  .cadre-image {
+    aspect-ratio: 1 / 1;
+  }
+
+  .cadre-image :global(.image) {
+    object-fit: cover;
+  }
+
+  .titre-services {
+    margin-bottom: var(--e-4);
   }
 
   .liste-services {
     display: grid;
+    gap: var(--e-3);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -281,36 +289,73 @@ const v = e.vieEtudiante;
 
   .liste-services li {
     display: grid;
-    padding: var(--e-2) 0;
-    border-bottom: 1px solid var(--filet);
+    grid-template-columns: auto 1fr;
+    gap: var(--e-2);
+    align-items: center;
   }
 
-  .liste-services strong {
-    color: var(--bleu);
-  }
-
-  .liste-services span {
+  .liste-services p {
     color: var(--encre-douce);
     font-size: var(--taille-s);
   }
 
+  .icone {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 4.2rem;
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    background: var(--bleu);
+    color: #fff;
+    transition: background-color 0.25s ease;
+  }
+
+  .liste-services li:hover .icone {
+    background: var(--rouge);
+  }
+
+  .icone svg {
+    width: 1.7rem;
+    margin-top: 0.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   @media (max-width: 1000px) {
-    .associations,
-    .cartes {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .titre-marches {
+      margin-bottom: var(--e-4);
     }
 
-    .evenements,
+    /* Marches empilées : chacune dépasse un peu plus que la précédente */
+    .marches {
+      grid-template-columns: 1fr;
+    }
+
+    .marches li,
+    .marches li:first-child,
+    .marches li:last-child {
+      width: calc(76% + var(--k) * 8%);
+      min-height: 0;
+      border-radius: 0 var(--rayon) var(--rayon) 0;
+    }
+
     .services {
       grid-template-columns: 1fr;
       gap: var(--e-4);
     }
+
+    .cadre-image {
+      aspect-ratio: 5 / 4;
+    }
   }
 
-  @media (max-width: 560px) {
-    .associations,
-    .cartes {
+  @media (max-width: 720px) {
+    .liste-evenements li {
       grid-template-columns: 1fr;
+      gap: var(--e-1);
     }
   }
 </style>

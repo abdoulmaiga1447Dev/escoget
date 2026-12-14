@@ -3,6 +3,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import TransitionPages from '../components/TransitionPages.astro';
 
 interface Props {
   titre: string;
@@ -38,10 +39,22 @@ const titreComplet = titre === 'Accueil' ? 'Université ESCOGET · Abidjan' : `$
         setTimeout(function () {
           if (!window.__animOk) document.documentElement.classList.remove(mode);
         }, 2500);
+
+        // Arrivée depuis une autre page du site : la transition se poursuit (TransitionPages.astro)
+        try {
+          var depart = Number(sessionStorage.getItem('transition'));
+          sessionStorage.removeItem('transition');
+          if (mode === 'anim' && Date.now() - depart < 10000) {
+            var classes = document.documentElement.classList;
+            classes.add('t-attente', 't-contenu');
+            setTimeout(function () { classes.remove('t-attente', 't-contenu'); }, 4000);
+          }
+        } catch (e) {}
       })();
     </script>
   </head>
   <body>
+    <TransitionPages />
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
     <Header />
     <main id="contenu">

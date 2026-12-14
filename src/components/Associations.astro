@@ -1,0 +1,442 @@
+---
+/**
+ * Mosaïque des associations étudiantes : une tuile colorée et une illustration animée par association.
+ * L'illustration se joue quand la tuile arrive à l'écran, puis à chaque survol.
+ * L'apparence (couleur, largeur, dessin) est réglée ici par nom ; les textes viennent de etablissement.ts.
+ * Une association sans réglage s'affiche quand même, sur une tuile claire sans dessin.
+ */
+import ImageSlot from './ImageSlot.astro';
+
+interface Props {
+  associations: readonly { nom: string; texte: string }[];
+}
+
+const { associations } = Astro.props;
+
+type Dessin = 'micro' | 'graphique' | 'bulles' | 'code' | 'ballon' | 'pinceau' | 'chantier' | 'plante';
+const reglages: Record<string, { ton: 'bleu' | 'rouge' | 'clair'; large?: boolean; dessin: Dessin; photo?: string }> = {
+  'ESCO-COM': { ton: 'bleu', large: true, dessin: 'micro', photo: 'VIE-10' },
+  'ESCO-MANAGEMENT': { ton: 'clair', dessin: 'graphique' },
+  'ESCO-ENGLISH': { ton: 'rouge', dessin: 'bulles' },
+  'ESCO-TIC': { ton: 'clair', dessin: 'code' },
+  'ESCO-FOOT': { ton: 'rouge', large: true, dessin: 'ballon' },
+  'L’ESCO’ART': { ton: 'bleu', dessin: 'pinceau' },
+  'ESCO-BAT': { ton: 'bleu', large: true, dessin: 'chantier' },
+  'ESCO-ENVIRONNEMENT': { ton: 'clair', large: true, dessin: 'plante' },
+};
+// Ordre de la mosaïque : celui des réglages, puis les associations ajoutées ensuite
+const ordre = Object.keys(reglages);
+const rang = (nom: string) => (ordre.includes(nom) ? ordre.indexOf(nom) : ordre.length);
+const tuiles = [...associations]
+  .sort((a, b) => rang(a.nom) - rang(b.nom))
+  .map((a) => ({ ...a, ...(reglages[a.nom] ?? { ton: 'clair' as const }) }) as typeof a & Partial<(typeof reglages)[string]>);
+
+const etages = [0, 1, 2, 3];
+---
+
+<ul class="mosaique">
+  {
+    tuiles.map((t) => (
+      <li class:list={['tuile', `ton-${t.ton}`, { large: t.large, 'avec-photo': t.photo }]} data-revele>
+        <div class="dessin" aria-hidden="true">
+          {t.dessin === 'micro' && (
+            <svg viewBox="0 0 120 120">
+              <path class="t onde" style="--k:0" d="M 88 34 a 26 26 0 0 1 0 34" />
+              <path class="t onde" style="--k:1" d="M 100 24 a 42 42 0 0 1 0 54" />
+              <path class="t onde" style="--k:0" d="M 32 34 a 26 26 0 0 0 0 34" />
+              <path class="t onde" style="--k:1" d="M 20 24 a 42 42 0 0 0 0 54" />
+              <g class="micro">
+                <rect class="blanc" x="45" y="14" width="30" height="54" rx="15" />
+                <path class="rouge" d="M 45 46 H 75 V 53 A 15 15 0 0 1 45 53 Z" />
+                <path class="t" d="M 36 54 a 24 24 0 0 0 48 0 M 60 78 V 100 M 44 102 H 76" />
+              </g>
+            </svg>
+          )}
+          {t.dessin === 'graphique' && (
+            <svg viewBox="0 0 120 120">
+              <rect class="barre bleu-pale" style="--k:0" x="14" y="74" width="18" height="32" rx="3" />
+              <rect class="barre bleu" style="--k:1" x="38" y="58" width="18" height="48" rx="3" />
+              <rect class="barre bleu-pale" style="--k:2" x="62" y="64" width="18" height="42" rx="3" />
+              <rect class="barre rouge" style="--k:3" x="86" y="36" width="18" height="70" rx="3" />
+              <path class="courbe" pathLength="1" d="M 16 58 L 46 38 L 70 46 L 98 16" />
+              <path class="pointe" d="M 84 13 L 103 11 L 101 30 Z" />
+            </svg>
+          )}
+          {t.dessin === 'bulles' && (
+            <svg viewBox="0 0 120 120">
+              <g class="bulle b1">
+                <path class="blanc" d="M 18 14 H 84 a 9 9 0 0 1 9 9 V 45 a 9 9 0 0 1 -9 9 H 34 L 18 68 V 23 Z" />
+                <text x="53" y="41" class="mot-bleu">Hello!</text>
+              </g>
+              <g class="bulle b2">
+                <path class="bleu" d="M 114 62 H 36 a 9 9 0 0 0 -9 9 V 91 a 9 9 0 0 0 9 9 H 98 L 114 114 V 71 Z" />
+                <text x="70" y="87" class="mot-blanc">Welcome</text>
+              </g>
+            </svg>
+          )}
+          {t.dessin === 'code' && (
+            <svg viewBox="0 0 120 120">
+              <rect class="bleu" x="8" y="16" width="104" height="84" rx="8" />
+              <path class="bleu-nuit" d="M 8 32 V 24 a 8 8 0 0 1 8 -8 H 104 a 8 8 0 0 1 8 8 V 32 Z" />
+              <circle class="rouge" cx="19" cy="24" r="3" /><circle class="or" cx="29" cy="24" r="3" /><circle class="blanc" cx="39" cy="24" r="3" />
+              <path class="frappe c-rouge" style="--k:0" pathLength="1" d="M 20 46 H 46" />
+              <path class="frappe c-blanc" style="--k:1" pathLength="1" d="M 30 58 H 84" />
+              <path class="frappe c-or" style="--k:2" pathLength="1" d="M 30 70 H 66" />
+              <path class="frappe c-blanc" style="--k:3" pathLength="1" d="M 20 82 H 54" />
+              <rect class="curseur blanc" x="60" y="76" width="5" height="12" />
+            </svg>
+          )}
+          {t.dessin === 'ballon' && (
+            <svg viewBox="0 0 260 160" class="scene-large">
+              <path class="filet" d="M 170 130 V 44 H 250 V 130 M 190 44 V 130 M 210 44 V 130 M 230 44 V 130 M 170 64 H 250 M 170 86 H 250 M 170 108 H 250" />
+              <path class="poteaux" d="M 170 132 V 42 H 252 V 132" />
+              <path class="pelouse" d="M 4 133 H 256" />
+              <ellipse class="ombre" cx="206" cy="134" rx="20" ry="4" />
+              <g class="balle-x"><g class="balle-y"><g class="balle-r">
+                <circle class="blanc" cx="0" cy="0" r="22" />
+                <path class="bleu" d="M 0 -9 L 8.6 -2.8 L 5.3 7.3 L -5.3 7.3 L -8.6 -2.8 Z" />
+                <path class="couture" d="M 0 -9 V -21 M 8.6 -2.8 L 20 -6.5 M 5.3 7.3 L 12.4 17 M -5.3 7.3 L -12.4 17 M -8.6 -2.8 L -20 -6.5" />
+                <path class="bleu" d="M -6 -21.2 A 22 22 0 0 1 6 -21.2 L 0 -16 Z M 18.4 -12 A 22 22 0 0 1 22 -1 L 16 -5 Z M 16 15 A 22 22 0 0 1 7 20.8 L 9.6 13.5 Z M -7 20.8 A 22 22 0 0 1 -16 15 L -9.6 13.5 Z M -22 -1 A 22 22 0 0 1 -18.4 -12 L -16 -5 Z" />
+              </g></g></g>
+            </svg>
+          )}
+          {t.dessin === 'pinceau' && (
+            <svg viewBox="0 0 120 120">
+              <path class="peinture p-or" pathLength="1" d="M 12 86 C 30 40 46 40 54 66 S 80 92 104 44" />
+              <path class="peinture p-rouge" pathLength="1" d="M 16 106 C 40 74 56 92 70 98 S 98 98 108 78" />
+              <g class="pinceau">
+                <path class="blanc" d="M 8 -14 L 30 -52 a 5 5 0 0 1 9 5 L 17 -9 Z" />
+                <path class="gris" d="M 4 -8 L 8 -14 L 17 -9 L 14 -2 Z" />
+                <path class="or" d="M 0 4 C -3 -4 2 -8 4 -8 L 14 -2 C 14 4 6 6 0 4 Z" />
+              </g>
+            </svg>
+          )}
+          {t.dessin === 'chantier' && (
+            <svg viewBox="0 0 260 160" class="scene-large">
+              <path class="sol" d="M 6 150 H 254" />
+              {etages.map((n) => (
+                <g class="etage" style={`--k:${n}`}>
+                  <rect class={n === 3 ? 'rouge' : 'blanc'} x="28" y={122 - n * 28} width="84" height="26" rx="2" />
+                  {[38, 62, 86].map((x) => <rect class={n === 3 ? 'blanc' : 'bleu-pale'} x={x} y={129 - n * 28} width="14" height="12" rx="1" />)}
+                </g>
+              ))}
+              <path class="grue" d="M 196 150 V 18 M 208 150 V 18 M 196 138 L 208 122 L 196 106 L 208 90 L 196 74 L 208 58 L 196 42 L 208 26 M 120 18 H 246 M 202 4 L 130 18 M 202 4 L 240 18 M 196 18 L 202 4 L 208 18" />
+              <rect class="or" x="228" y="18" width="18" height="16" rx="2" />
+              <g class="crochet">
+                <path class="cable" d="M 142 18 V 50" />
+                <path class="or" d="M 134 50 H 150 V 58 H 134 Z" />
+                <g class="charge"><path class="cable" d="M 136 58 L 128 72 M 148 58 L 156 72" /><rect class="blanc" x="122" y="72" width="40" height="12" rx="2" /></g>
+              </g>
+            </svg>
+          )}
+          {t.dessin === 'plante' && (
+            <svg viewBox="0 0 260 160" class="scene-large">
+              <g class="soleil">
+                <circle class="or" cx="206" cy="42" r="17" />
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path class="rayon" d="M 206 17 V 9" transform={`rotate(${a} 206 42)`} />)}
+              </g>
+              <path class="terre" d="M 20 152 C 60 128 200 128 240 152 Z" />
+              {[
+                { x: 78, e: 0.62, k: 2 },
+                { x: 126, e: 1, k: 0 },
+                { x: 178, e: 0.72, k: 1 },
+              ].map((p) => (
+                <g transform={`translate(${p.x} 139) scale(${p.e})`}>
+                  <path class="tige" style={`--k:${p.k}`} pathLength="1" d="M 0 0 C 0 -30 4 -60 0 -104" />
+                  <path class="feuille f-g" style={`--k:${p.k};--n:0`} d="M 1 -34 C -14 -62 -42 -58 -48 -54 C -42 -32 -18 -24 1 -34 Z" />
+                  <path class="feuille f-d" style={`--k:${p.k};--n:1`} d="M 2 -58 C 12 -88 40 -88 48 -84 C 44 -60 22 -48 2 -58 Z" />
+                  <path class="feuille f-h" style={`--k:${p.k};--n:2`} d="M 0 -98 C -20 -112 -14 -134 -2 -142 C 14 -130 14 -110 0 -98 Z" />
+                </g>
+              ))}
+            </svg>
+          )}
+        </div>
+        {t.photo && (
+          <div class="arche photo">
+            <ImageSlot id={t.photo} format="portrait" sujet={`Activité de ${t.nom}`} />
+          </div>
+        )}
+        <div class="nom">
+          <h3>{t.nom}</h3>
+          <p>{t.texte}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  import { rejouerAuSurvol } from '../scripts/rejouer.ts';
+  document.querySelectorAll('.tuile').forEach((t) => rejouerAuSurvol(t, t.querySelector('.dessin')));
+</script>
+
+<style>
+  .mosaique {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 18.5rem;
+    grid-auto-flow: dense; /* pas de trou quand les colonnes se réduisent */
+    gap: var(--e-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tuile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--e-2);
+    padding: var(--e-3);
+    border-radius: calc(var(--rayon) * 2.5);
+    overflow: hidden;
+  }
+
+  .large {
+    grid-column: span 2;
+  }
+
+  .ton-bleu {
+    background: var(--bleu);
+    --titre: #fff;
+    --texte: rgb(255 255 255 / 0.78);
+  }
+
+  .ton-rouge {
+    background: var(--rouge);
+    --titre: #fff;
+    --texte: rgb(255 255 255 / 0.88);
+  }
+
+  .ton-clair {
+    background: var(--bleu-clair);
+    --titre: var(--bleu);
+    --texte: var(--encre-douce);
+  }
+
+  h3 {
+    color: var(--titre);
+    font-size: var(--taille-l);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin-top: 0.3rem;
+    color: var(--texte);
+    font-size: var(--taille-s);
+  }
+
+  .dessin svg {
+    display: block;
+    width: 8.5rem;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Tuiles larges : texte à gauche, dessin ou photo à droite */
+  .large:not(.avec-photo) .dessin {
+    position: absolute;
+    right: var(--e-2);
+    bottom: var(--e-2);
+    width: min(62%, 18rem); /* plafonné : sinon le dessin dépasse en haut de la tuile sur tablette */
+  }
+
+  .dessin .scene-large {
+    width: 100%;
+  }
+
+  .large .nom {
+    max-width: 17rem;
+    margin-top: auto;
+  }
+
+  .large:not(.avec-photo) .nom {
+    margin: 0;
+  }
+
+  .avec-photo .nom,
+  .avec-photo .dessin {
+    max-width: 50%;
+  }
+
+  .photo {
+    position: absolute;
+    right: var(--e-3);
+    bottom: 0;
+    width: min(41%, 12.5rem); /* plafonné : au-delà, le cadrage couperait la tête */
+    height: 90%;
+    border-radius: 999px 999px 0 0;
+  }
+
+  .photo :global(.image) {
+    object-fit: cover;
+    aspect-ratio: auto !important;
+  }
+
+  /* ---------- Couleurs des dessins ---------- */
+  .blanc { fill: #fff; }
+  .bleu { fill: var(--bleu); }
+  .bleu-nuit { fill: #1d2b63; }
+  .bleu-pale { fill: #9fadd0; }
+  .rouge { fill: #d81f20; }
+  .or { fill: #f3b33d; }
+  .gris { fill: #b8c3de; }
+
+  .t,
+  .filet,
+  .poteaux,
+  .pelouse,
+  .couture,
+  .sol,
+  .grue,
+  .cable,
+  .rayon,
+  .tige,
+  .courbe,
+  .frappe,
+  .peinture {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .onde { stroke: #f3b33d; stroke-width: 4; }
+  .courbe { stroke: var(--bleu); stroke-width: 4; stroke-linecap: butt; }
+  .pointe { fill: var(--bleu); }
+  .frappe { stroke-linecap: butt; stroke-width: 5; }
+  .c-rouge { stroke: #ff6b6b; }
+  .c-or { stroke: #f3b33d; }
+  .c-blanc { stroke: #c9d4ee; }
+  .filet { stroke: rgb(255 255 255 / 0.35); stroke-width: 1.5; }
+  .poteaux { stroke-width: 5; }
+  .pelouse { stroke: rgb(255 255 255 / 0.55); stroke-width: 3; }
+  .ombre { fill: rgb(0 0 0 / 0.28); }
+  .couture { stroke: var(--bleu); stroke-width: 1.8; }
+  .peinture { stroke-width: 10; stroke-linecap: butt; }
+  .p-or { stroke: #f3b33d; }
+  .p-rouge { stroke: #d81f20; }
+  .sol { stroke: rgb(255 255 255 / 0.45); stroke-width: 3; }
+  .grue { stroke: #f3b33d; stroke-width: 3; }
+  .cable { stroke: #fff; stroke-width: 2; }
+  .terre { fill: #b8c3de; }
+  .tige { stroke: #2f7d4f; stroke-width: 5; stroke-linecap: butt; }
+  .feuille { fill: #3f9a63; }
+  .f-d { fill: #2f7d4f; }
+  .rayon { stroke: #f3b33d; stroke-width: 4; }
+
+  .mot-bleu,
+  .mot-blanc {
+    font-weight: 750;
+    font-size: 20px;
+    text-anchor: middle;
+    fill: var(--bleu);
+  }
+
+  .mot-blanc {
+    font-size: 14.5px;
+    fill: #fff;
+  }
+
+  /* Positions finales des éléments mobiles */
+  .balle-x { transform: translateX(206px); }
+  .balle-y { transform: translateY(110px); }
+  .pinceau { transform: translate(104px, 44px); }
+
+  /* ---------- Animations : à l'arrivée de la tuile, puis au survol ---------- */
+  :global(.anim) .visible .micro { transform-origin: 60px 102px; animation: pencher 0.9s ease-in-out 0.3s both; }
+  :global(.anim) .visible .onde { animation: emettre 0.7s ease-out calc(0.4s + var(--k) * 0.18s) 2 both; }
+
+  :global(.anim) .visible .barre { transform-box: fill-box; transform-origin: 50% 100%; animation: pousser 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) calc(0.25s + var(--k) * 0.1s) both; }
+  :global(.anim) .visible .courbe { stroke-dasharray: 1 1.2; animation: tirer 0.7s ease-in-out 0.65s both; }
+  :global(.anim) .visible .pointe { transform-box: fill-box; transform-origin: center; animation: eclore 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 1.25s both; }
+
+  :global(.anim) .visible .bulle { transform-box: fill-box; transform-origin: 0% 100%; animation: eclore 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both; }
+  :global(.anim) .visible .b2 { transform-origin: 100% 100%; animation-delay: 0.85s; }
+
+  :global(.anim) .visible .frappe { stroke-dasharray: 1 1.2; animation: tirer 0.32s steps(7) calc(0.3s + var(--k) * 0.3s) both; }
+  :global(.anim) .visible .curseur { animation: clignoter 0.7s steps(1) 1.5s 4 both; }
+
+  :global(.anim) .visible .balle-x { animation: balle-avance 1.5s cubic-bezier(0.2, 0.5, 0.5, 1) 0.25s both; }
+  :global(.anim) .visible .balle-y { animation: balle-rebond 1.5s 0.25s both; }
+  :global(.anim) .visible .balle-r { animation: balle-roule 1.5s cubic-bezier(0.2, 0.5, 0.5, 1) 0.25s both; }
+  :global(.anim) .visible .ombre { animation: ombre-suit 1.5s cubic-bezier(0.2, 0.5, 0.5, 1) 0.25s both; }
+  :global(.anim) .visible .filet { animation: filet-tremble 0.5s ease-out 1.25s both; }
+
+  :global(.anim) .visible .peinture { stroke-dasharray: 1 1.2; animation: tirer 0.9s ease-in-out 0.3s both; }
+  :global(.anim) .visible .p-rouge { animation-delay: 1s; animation-duration: 0.6s; }
+  :global(.anim) .visible .pinceau { offset-path: path('M 12 86 C 30 40 46 40 54 66 S 80 92 104 44'); offset-rotate: 0deg; offset-anchor: 0 0; transform: none; animation: peindre 0.9s ease-in-out 0.3s both; }
+
+  :global(.anim) .visible .etage { animation: tomber 0.45s cubic-bezier(0.5, 0, 0.6, 1.25) calc(0.3s + var(--k) * 0.26s) both; }
+  :global(.anim) .visible .crochet { transform-origin: 142px 18px; animation: osciller 2s ease-in-out 0.3s both; }
+
+  :global(.anim) .visible .tige { stroke-dasharray: 1 1.2; animation: tirer 0.7s ease-out calc(0.3s + var(--k) * 0.16s) both; }
+  :global(.anim) .visible .feuille { transform-box: fill-box; transform-origin: 100% 80%; animation: eclore 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.55s + var(--k) * 0.16s + var(--n) * 0.16s) both; }
+  :global(.anim) .visible .f-d { transform-origin: 0% 80%; }
+  :global(.anim) .visible .f-h { transform-origin: 50% 100%; }
+  :global(.anim) .visible .soleil { transform-origin: 206px 42px; animation: lever 1.4s var(--ease-out) 0.2s both; }
+
+  @keyframes pencher { 0%, 100% { transform: none; } 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
+  @keyframes emettre { from { opacity: 0; } 50% { opacity: 1; } to { opacity: 1; } }
+  @keyframes pousser { from { transform: scaleY(0); } }
+  @keyframes tirer { from { stroke-dashoffset: 1.01; } to { stroke-dashoffset: 0; } }
+  @keyframes eclore { from { opacity: 0; transform: scale(0.2); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes clignoter { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes balle-avance { from { transform: translateX(-120px); } to { transform: translateX(206px); } }
+  @keyframes balle-rebond {
+    0% { transform: translateY(10px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    28% { transform: translateY(110px); animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1); }
+    45% { transform: translateY(52px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    62% { transform: translateY(110px); animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1); }
+    74% { transform: translateY(88px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    86%, 100% { transform: translateY(110px); }
+  }
+  @keyframes balle-roule { from { transform: rotate(-620deg); } to { transform: none; } }
+  @keyframes ombre-suit { from { transform: translateX(-326px); } to { transform: none; } }
+  @keyframes filet-tremble { 25% { transform: translateX(5px); } 60% { transform: translateX(-2px); } }
+  @keyframes peindre { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes tomber { from { opacity: 0; transform: translateY(-70px); } 50% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes osciller { 0% { transform: rotate(0); } 20% { transform: rotate(9deg); } 45% { transform: rotate(-7deg); } 70% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+  @keyframes lever { from { opacity: 0; transform: translateY(60px) rotate(-140deg); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1000px) {
+    .mosaique {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(16.5rem, auto);
+    }
+  }
+
+  /* Téléphone : tout tient sur deux colonnes, les tuiles larges sur toute la largeur */
+  @media (max-width: 560px) {
+    .tuile {
+      padding: var(--e-2);
+    }
+
+    .mosaique {
+      grid-auto-rows: minmax(14.5rem, auto);
+      gap: 0.75rem;
+    }
+
+    .dessin svg {
+      width: 6.75rem;
+    }
+
+    .dessin .scene-large {
+      width: 100%;
+    }
+
+    h3 {
+      font-size: 0.9375rem;
+      font-stretch: 100%;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: var(--taille-xs);
+    }
+  }
+</style>

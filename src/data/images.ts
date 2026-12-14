@@ -23,4 +23,13 @@ export const textesAlternatifs: Record<string, string> = {
   'VIE-03': 'Journées culturelles : deux étudiants en tenues traditionnelles',
   'VIE-04': 'Journées culturelles : étudiants et enseignants en tenues traditionnelles',
   'VIE-05': 'Un étudiant présente un projet sur écran dans la salle multimédia',
+  'VIE-06': 'Quatre étudiants en polo de l’école dans un couloir du campus',
+  'VIE-07': 'Deux étudiantes en gilet de sécurité lors d’une visite au port',
+  'VIE-08': 'Journées culturelles : un étudiant danse en tenue traditionnelle sur le tapis rouge',
+  'VIE-09': 'Une étudiante en polo de l’école sur une passerelle extérieure',
+  'VIE-10': 'Une étudiante en tenue de l’école sur un plateau de journal télévisé',
+  'VIE-11': 'Journées culturelles : une étudiante en tenue traditionnelle et parures dorées',
+  'VIE-12': 'Une diplômée se fait ajuster sa toge avant la cérémonie',
+  'VIE-13': 'Trois étudiants en gilet de sécurité sur les quais du port',
+  'VIE-14': 'Quatre étudiants en tenue de l’école lors d’un passage à la télévision',
 };

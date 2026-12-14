@@ -17,9 +17,10 @@ interface Props {
   src?: string;
   alt?: string;
   class?: string;
+  prioritaire?: boolean;  // photo de bandeau : chargée tout de suite
 }
 
-const { id, sujet, format = 'paysage', class: classe = '' } = Astro.props;
+const { id, sujet, format = 'paysage', class: classe = '', prioritaire = false } = Astro.props;
 
 // Recherche d'une image déposée sous son code, quelle que soit l'extension.
 // Chemin depuis la racine du projet (dossier où l'on lance npm run dev / build).
@@ -41,7 +42,7 @@ const { ratio, taille } = ratios[format];
 
 {
   src ? (
-    <img class:list={['image', classe]} src={src} alt={alt} style={`aspect-ratio:${ratio}`} loading="lazy" />
+    <img class:list={['image', classe]} src={src} alt={alt} style={`aspect-ratio:${ratio}`} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : undefined} />
   ) : (
     <div class:list={['emplacement', classe]} style={`aspect-ratio:${ratio}`} role="img" aria-label={`Image à venir : ${sujet}`}>
       <span class="code">{id}</span>

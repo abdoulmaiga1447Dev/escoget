@@ -1,0 +1,741 @@
+---
+/**
+ * Les quatre étapes de l'admission : quatre portes en arche, reliées par le vol d'un avion en papier.
+ * Quand la section arrive à l'écran, l'avion part de la première porte, fait un looping et passe
+ * derrière la suivante : elle se remplit de couleur, sa scène s'anime et son texte apparaît.
+ * L'animation se joue une fois ; au survol d'une étape, sa scène se rejoue.
+ * Sur tablette et téléphone, les portes sont empilées et l'avion descend de l'une à l'autre.
+ * Animations réduites ou sans JavaScript : tout est affiché d'emblée.
+ * Les scènes sont dessinées ci-dessous, dans l'ordre des étapes (catalogue, formulaire, échange, diplôme).
+ */
+interface Props {
+  etapes: { titre: string; texte: string }[];
+}
+
+const { etapes } = Astro.props;
+
+// Confettis de la dernière porte : position finale et couleur
+const confettis = [
+  [20, 30, 25], [34, 16, -30], [60, 12, 10], [86, 17, 40], [101, 32, -15], [16, 92, 35], [104, 94, -40], [60, 106, 15],
+];
+---
+
+<ol class="etapes">
+  {
+    etapes.map((e, i) => (
+      <li>
+        <div class="porte" aria-hidden="true">
+          <div class="cadre">
+            {i === 0 && (
+              <svg class="scene" viewBox="0 0 120 120">
+                {[26, 51, 76].map((y, k) => (
+                  <g class="ligne" style={`--k:${k}`}>
+                    <rect class="blanc" x="20" y={y} width="80" height="18" rx="5" />
+                    <path class="gris" d={`M 46 ${y + 9} H ${[84, 78, 88][k]}`} />
+                    <circle class="point" cx="32" cy={y + 9} r="4" />
+                  </g>
+                ))}
+                <g class="choix">
+                  <rect class="rouge" x="16" y="49" width="88" height="22" rx="6" />
+                  <path class="coche" d="M 27 60 l 4 4 l 8 -8" />
+                  <path class="clair" d="M 48 60 H 78" />
+                </g>
+                <g class="loupe">
+                  <circle cx="0" cy="0" r="15" />
+                  <path d="M 11 11 L 23 23" />
+                </g>
+              </svg>
+            )}
+            {i === 1 && (
+              <svg class="scene" viewBox="0 0 120 120">
+                <rect class="blanc feuille" x="28" y="14" width="64" height="92" rx="6" />
+                <path class="gris ecrit" style="--k:0" d="M 38 32 H 82" pathLength="1" />
+                <path class="gris ecrit" style="--k:1" d="M 38 46 H 74" pathLength="1" />
+                <path class="gris ecrit" style="--k:2" d="M 38 60 H 80" pathLength="1" />
+                <g class="envoi">
+                  <rect class="rouge" x="38" y="76" width="44" height="17" rx="8.5" />
+                  <path class="coche" d="M 54 84.5 l 4 4 l 8 -8" />
+                </g>
+                <g class="crayon">
+                  <path d="M 0 0 L 4 -10 L 26 -32 L 33 -25 L 11 -3 Z" />
+                  <path class="mine" d="M 0 0 L 2.2 -5.5 L 5.8 -1.8 Z" />
+                </g>
+              </svg>
+            )}
+            {i === 2 && (
+              <svg class="scene" viewBox="0 0 120 120">
+                <g class="bulle bulle-1">
+                  <path class="blanc" d="M 20 22 H 74 a 8 8 0 0 1 8 8 V 48 a 8 8 0 0 1 -8 8 H 32 L 18 67 V 24 Z" />
+                  {[34, 48, 62].map((x, k) => <circle class="point-bulle" style={`--k:${k}`} cx={x} cy="39" r="4" />)}
+                </g>
+                <g class="bulle bulle-2">
+                  <path class="rouge" d="M 100 60 H 50 a 8 8 0 0 0 -8 8 V 86 a 8 8 0 0 0 8 8 H 88 L 102 105 V 62 Z" />
+                  <path class="clair" d="M 54 72 H 88" />
+                  <path class="clair" d="M 54 82 H 76" />
+                </g>
+              </svg>
+            )}
+            {i === 3 && (
+              <svg class="scene" viewBox="0 0 120 120">
+                {confettis.map(([x, y, r], k) => (
+                  <g class="confetti" style={`--x:${60 - x}px;--y:${62 - y}px;--k:${k}`}>
+                    <rect class={k % 2 ? 'blanc' : 'bleu'} x={x - 2} y={y - 4} width="4" height="8" rx="1" transform={`rotate(${r} ${x} ${y})`} />
+                  </g>
+                ))}
+                <g class="toque">
+                  <path class="bleu" d="M 36 56 V 77 C 36 88 84 88 84 77 V 56 Z" />
+                  <path class="blanc" d="M 60 32 L 106 52 L 60 72 L 14 52 Z" />
+                  <g class="gland">
+                    <path d="M 60 52 L 97 58 V 80" />
+                    <circle cx="97" cy="83" r="4.5" />
+                  </g>
+                </g>
+              </svg>
+            )}
+          </div>
+          <span class="num">{i + 1}</span>
+        </div>
+        <div class="texte">
+          <h3>{e.titre}</h3>
+          <p>{e.texte}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<script>
+  import { rejouerAuSurvol } from '../scripts/rejouer.ts';
+
+  const VOL = 950; // ms : vol d'une porte à la suivante
+  const ESCALE = 420; // ms : temps laissé à chaque scène avant le départ suivant
+
+  const SVG = 'http://www.w3.org/2000/svg';
+  const creer = <K extends keyof SVGElementTagNameMap>(nom: K, attributs: Record<string, string>, parent: Element) => {
+    const el = document.createElementNS(SVG, nom);
+    for (const [cle, valeur] of Object.entries(attributs)) el.setAttribute(cle, valeur);
+    parent.append(el);
+    return el;
+  };
+  const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const douceur = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  /** Se résout quand l'élément est franchement visible. */
+  const visible = (el: Element) =>
+    new Promise<void>((resoudre) => {
+      const obs = new IntersectionObserver(
+        ([entree]) => {
+          if (!entree.isIntersecting) return;
+          obs.disconnect();
+          resoudre();
+        },
+        { rootMargin: '0px 0px -12% 0px', threshold: 0.5 },
+      );
+      obs.observe(el);
+    });
+
+  document.querySelectorAll<HTMLOListElement>('.etapes').forEach((liste) => {
+    const items = [...liste.querySelectorAll('li')];
+    const portes = items.map((li) => li.querySelector<HTMLElement>('.porte')!);
+    const anime = document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window;
+
+    const ciel = creer('svg', { class: 'ciel', 'aria-hidden': 'true' }, liste);
+    liste.prepend(ciel);
+    // Chaque trajet est en pointillés ; un masque le découvre au passage de l'avion
+    const trajets = portes.slice(1).map((_, i) => {
+      const masque = creer('mask', { id: `trajet-${i}`, maskUnits: 'userSpaceOnUse', x: '-50', y: '-50', width: '4000', height: '4000' }, ciel);
+      return {
+        cache: creer('path', { class: 'cache' }, masque),
+        trait: creer('path', { class: 'trait', mask: `url(#trajet-${i})` }, ciel),
+        longueur: 0,
+        avance: anime ? 0 : 1,
+      };
+    });
+    const avion = creer('g', { class: 'avion' }, ciel);
+    creer('path', { class: 'aile', d: 'M 20 0 L -14 -13 L -7 0 Z' }, avion);
+    creer('path', { class: 'aile-ombre', d: 'M 20 0 L -14 13 L -7 0 Z' }, avion);
+
+    const montrer = (i: number) => {
+      const { cache, longueur, avance } = trajets[i];
+      cache.style.strokeDasharray = `${longueur} ${longueur + 20}`;
+      cache.style.strokeDashoffset = String(longueur * (1 - avance));
+      cache.style.visibility = avance > 0 ? 'visible' : 'hidden';
+    };
+    // Le trajet suit la mise en page : looping entre deux portes, côte à côte ou empilées
+    const tracer = () => {
+      const cadre = liste.getBoundingClientRect();
+      const boites = portes.map((p) => {
+        const r = p.getBoundingClientRect();
+        return { x1: r.left - cadre.left, x2: r.right - cadre.left, y1: r.top - cadre.top, y2: r.bottom - cadre.top };
+      });
+      trajets.forEach((trajet, i) => {
+        const a = boites[i];
+        const b = boites[i + 1];
+        let d: string;
+        if (Math.abs(a.y1 - b.y1) < 20) {
+          const y = (a.y1 + a.y2) / 2 + 12;
+          const m = (a.x2 + b.x1) / 2;
+          const r = Math.min(30, (b.x1 - a.x2) / 3.2);
+          const q = (m - a.x2) / 2 + 16;
+          d = `M ${a.x2 - 34} ${y + 22} C ${a.x2 - 34 + q} ${y + 22} ${m - q} ${y} ${m} ${y}
+               A ${r} ${r} 0 0 0 ${m} ${y - 2 * r} A ${r} ${r} 0 0 0 ${m} ${y}
+               C ${m + q} ${y} ${b.x1 + 34 - q} ${y + 22} ${b.x1 + 34} ${y + 22}`;
+        } else {
+          const x = (a.x1 + a.x2) / 2 - 6;
+          const m = (a.y2 + b.y1) / 2;
+          const r = Math.min(16, (b.y1 - a.y2) / 4);
+          d = `M ${x} ${a.y2 - 26} L ${x} ${m} A ${r} ${r} 0 0 0 ${x + 2 * r} ${m} A ${r} ${r} 0 0 0 ${x} ${m} L ${x} ${b.y1 + 26}`;
+        }
+        trajet.cache.setAttribute('d', d);
+        trajet.trait.setAttribute('d', d);
+        trajet.longueur = trajet.trait.getTotalLength();
+        montrer(i);
+      });
+    };
+    tracer();
+    new ResizeObserver(tracer).observe(liste);
+    if (!anime) return;
+
+    liste.classList.add('joue');
+
+    const voler = (i: number) =>
+      new Promise<void>((arrive) => {
+        let debut = 0;
+        const image = (maintenant: number) => {
+          debut ||= maintenant;
+          const t = Math.min(1, (maintenant - debut) / VOL);
+          const trajet = trajets[i];
+          trajet.avance = douceur(t);
+          montrer(i);
+          const s = trajet.longueur * trajet.avance;
+          const p = trajet.trait.getPointAtLength(s);
+          const avant = trajet.trait.getPointAtLength(Math.max(0, s - 2));
+          const apres = trajet.trait.getPointAtLength(Math.min(trajet.longueur, s + 2));
+          const angle = (Math.atan2(apres.y - avant.y, apres.x - avant.x) * 180) / Math.PI;
+          avion.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle})`);
+          avion.classList.add('vole');
+          if (t < 1) requestAnimationFrame(image);
+          else {
+            avion.classList.remove('vole'); // il est caché derrière la porte
+            arrive();
+          }
+        };
+        requestAnimationFrame(image);
+      });
+
+    // Au survol, la scène d'une étape déjà atteinte se rejoue
+    items.forEach((li) => rejouerAuSurvol(li, li.querySelector('.scene'), () => liste.classList.contains('finie')));
+
+    (async () => {
+      await visible(portes[0]);
+      items[0].classList.add('atteinte');
+      await attendre(ESCALE + 250);
+      for (let i = 0; i < trajets.length; i++) {
+        await visible(portes[i + 1]); // portes empilées : l'avion attend que la suivante soit à l'écran
+        await voler(i);
+        items[i + 1].classList.add('atteinte');
+        await attendre(ESCALE);
+      }
+      await attendre(1400);
+      liste.classList.add('finie');
+    })();
+  });
+</script>
+
+<style>
+  .etapes {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--e-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    align-content: start;
+    gap: var(--e-4);
+  }
+
+  .texte {
+    display: grid;
+    gap: var(--e-1);
+  }
+
+  p {
+    color: var(--encre-douce);
+    font-size: var(--taille-s);
+  }
+
+  /* ---------- Porte ---------- */
+  .porte {
+    position: relative;
+    z-index: 1; /* l'avion passe derrière */
+    width: min(11rem, 64%);
+    aspect-ratio: 5 / 6;
+  }
+
+  .cadre {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    background: #e9edf5;
+    isolation: isolate;
+  }
+
+  /* La couleur monte dans la porte comme un niveau qui se remplit */
+  .cadre::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--bleu);
+  }
+
+  li:last-child .cadre::before {
+    background: var(--rouge);
+  }
+
+  .scene {
+    width: 78%;
+    margin-top: 14%;
+    overflow: visible;
+  }
+
+  .num {
+    position: absolute;
+    left: 0.9rem;
+    bottom: -1.2rem;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--rouge);
+    color: #fff;
+    font-weight: 750;
+    font-size: var(--taille-m);
+  }
+
+  li:last-child .num {
+    background: var(--bleu);
+  }
+
+  /* ---------- Dessin des scènes ---------- */
+  .blanc {
+    fill: #fff;
+  }
+
+  .rouge {
+    fill: #d81f20;
+  }
+
+  .bleu {
+    fill: var(--bleu);
+  }
+
+  .point {
+    fill: #b8c3de;
+  }
+
+  .point-bulle {
+    fill: var(--bleu);
+  }
+
+  .gris,
+  .clair,
+  .coche {
+    fill: none;
+    stroke: #b8c3de;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ecrit {
+    stroke: #8f9dc0;
+    stroke-linecap: butt;
+  }
+
+  .clair,
+  .coche {
+    stroke: #fff;
+  }
+
+  .loupe {
+    transform: translate(88px, 74px);
+  }
+
+  .loupe circle {
+    fill: rgb(255 255 255 / 0.35);
+    stroke: var(--bleu);
+    stroke-width: 5;
+  }
+
+  .loupe path {
+    stroke: var(--bleu);
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .crayon {
+    transform: translate(82px, 64px);
+  }
+
+  .crayon path {
+    fill: #f3b33d;
+    stroke: var(--bleu);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .crayon .mine {
+    fill: var(--bleu);
+  }
+
+  .gland path {
+    fill: none;
+    stroke: #f3b33d;
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .gland circle {
+    fill: #f3b33d;
+  }
+
+  /* ---------- Trajet et avion (créés par le script) ---------- */
+  .etapes :global(.ciel) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .etapes :global(.trait) {
+    fill: none;
+    stroke: var(--rouge);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 7 9;
+  }
+
+  .etapes :global(.cache) {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 12;
+  }
+
+  .etapes :global(.avion) {
+    visibility: hidden;
+  }
+
+  .etapes :global(.avion.vole) {
+    visibility: visible;
+  }
+
+  .etapes :global(.aile) {
+    fill: var(--rouge);
+  }
+
+  .etapes :global(.aile-ombre) {
+    fill: #7e0001;
+  }
+
+  /* ---------- Avant le passage de l'avion ---------- */
+  .joue .cadre::before {
+    transition: transform 0.6s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .joue li:not(.atteinte) .cadre::before {
+    transform: translateY(101%);
+  }
+
+  .joue li:not(.atteinte) .scene {
+    visibility: hidden;
+  }
+
+  .joue li:not(.atteinte) .num {
+    background: #b4bed3;
+  }
+
+  .joue .texte {
+    transition:
+      opacity 0.5s ease 0.15s,
+      transform 0.6s var(--ease-out) 0.15s;
+  }
+
+  .joue li:not(.atteinte) .texte {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  /* ---------- Arrivée de l'avion : la porte réagit, puis la scène se joue ---------- */
+  .joue .atteinte .porte {
+    animation: porte-recoit 0.6s var(--ease-out);
+    transform-origin: 50% 100%;
+  }
+
+  .joue .atteinte .num {
+    animation: surgir 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+  }
+
+  .joue .atteinte .ligne {
+    animation: glisser 0.45s var(--ease-out) calc(0.25s + var(--k) * 0.08s) both;
+  }
+
+  .joue .atteinte .loupe {
+    animation: chercher 0.95s ease-in-out 0.45s both;
+  }
+
+  .joue .atteinte .choix {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: surgir 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s both;
+  }
+
+  .joue .atteinte .feuille {
+    animation: monter-scene 0.5s var(--ease-out) 0.2s both;
+  }
+
+  .joue .atteinte .ecrit {
+    stroke-dasharray: 1 1.2;
+    animation: ecrire 0.28s linear calc(0.5s + var(--k) * 0.28s) both;
+  }
+
+  .joue .atteinte .crayon {
+    animation: crayonner 0.84s linear 0.5s both;
+  }
+
+  .joue .atteinte .envoi {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: surgir 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s both;
+  }
+
+  .joue .atteinte .bulle {
+    transform-box: fill-box;
+    animation: surgir 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+  }
+
+  .bulle-1 {
+    transform-origin: 0% 100%;
+  }
+
+  .bulle-2 {
+    transform-origin: 100% 100%;
+  }
+
+  .joue .atteinte .bulle-2 {
+    animation-delay: 1.15s;
+  }
+
+  .joue .atteinte .point-bulle {
+    animation: parler 0.4s ease-in-out calc(0.6s + var(--k) * 0.1s) 2;
+  }
+
+  .joue .atteinte .toque {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lancer 1s both 0.2s;
+  }
+
+  .joue .atteinte .gland {
+    transform-origin: 60px 52px;
+    animation: balancer 1.1s ease-out 0.75s both;
+  }
+
+  .joue .atteinte .confetti {
+    animation: eclater 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.75s + var(--k) * 0.02s) both;
+  }
+
+  @keyframes porte-recoit {
+    0% {
+      transform: none;
+    }
+    30% {
+      transform: scale(1.05, 0.96);
+    }
+    65% {
+      transform: scale(0.985, 1.025);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes glisser {
+    from {
+      opacity: 0;
+      transform: translateX(-26px);
+    }
+  }
+
+  @keyframes chercher {
+    0% {
+      opacity: 0;
+      transform: translate(34px, 26px);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(40px, 34px);
+    }
+    60% {
+      transform: translate(82px, 92px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(88px, 74px);
+    }
+  }
+
+  @keyframes monter-scene {
+    from {
+      opacity: 0;
+      transform: translateY(36px);
+    }
+  }
+
+  @keyframes ecrire {
+    from {
+      stroke-dashoffset: 1.01;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes crayonner {
+    0% {
+      opacity: 0;
+      transform: translate(38px, 34px);
+    }
+    8% {
+      opacity: 1;
+    }
+    31% {
+      transform: translate(82px, 34px);
+    }
+    35% {
+      transform: translate(38px, 48px);
+    }
+    64% {
+      transform: translate(74px, 48px);
+    }
+    68% {
+      transform: translate(38px, 62px);
+    }
+    100% {
+      transform: translate(82px, 64px);
+    }
+  }
+
+  @keyframes parler {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes lancer {
+    0% {
+      opacity: 0;
+      transform: translateY(70px) rotate(-30deg);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-20px) rotate(12deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    78% {
+      transform: translateY(3px) rotate(-3deg);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes balancer {
+    0% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-12deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+    75% {
+      transform: rotate(-4deg);
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
+
+  @keyframes eclater {
+    from {
+      opacity: 0;
+      transform: translate(var(--x), var(--y)) scale(0.3);
+    }
+    30% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- Portes empilées ---------- */
+  @media (max-width: 1000px) {
+    .etapes {
+      grid-template-columns: 1fr;
+      gap: 5rem;
+    }
+
+    li {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--e-3);
+    }
+
+    .porte {
+      width: 7.25rem;
+    }
+
+    .num {
+      left: auto;
+      right: -0.5rem;
+      bottom: -0.5rem;
+      width: 2.3rem;
+      height: 2.3rem;
+      font-size: var(--taille-s);
+    }
+  }
+</style>

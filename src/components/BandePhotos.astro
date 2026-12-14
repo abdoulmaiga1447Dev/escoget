@@ -1,0 +1,90 @@
+---
+/**
+ * Bande de photos qui défile en continu, en arches tantôt droites, tantôt renversées.
+ * Elle s'arrête au survol. Animations réduites ou sans JavaScript : bande à faire défiler à la main.
+ */
+import ImageSlot from './ImageSlot.astro';
+
+interface Props {
+  photos: string[]; // codes des images (voir public/images/provisoires/)
+  titre: string; // description de la bande pour les lecteurs d'écran
+}
+
+const { photos, titre } = Astro.props;
+---
+
+<div class="bande" role="region" aria-label={titre} tabindex="0">
+  <div class="piste">
+    {
+      [false, true].map((copie) => (
+        <ul aria-hidden={copie ? 'true' : undefined}>
+          {photos.map((id) => (
+            <li class="arche">
+              <ImageSlot id={id} format="portrait" sujet="Photo de la vie du campus" alt={copie ? '' : undefined} />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .bande {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .piste {
+    display: flex;
+    width: max-content;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--e-2);
+    margin: 0;
+    padding: 0 var(--e-2) 0 0;
+    list-style: none;
+  }
+
+  li {
+    width: clamp(10.5rem, 17vw, 15rem);
+    aspect-ratio: 4 / 5;
+    flex: none;
+  }
+
+  li:nth-child(even) {
+    border-radius: var(--rayon) var(--rayon) 999px 999px;
+  }
+
+  /* Photos entières : pas de zoom de profondeur ici, il couperait les visages */
+  li :global(.image) {
+    object-fit: cover;
+    scale: none !important;
+    animation: none !important;
+  }
+
+  :global(.anim) .bande {
+    overflow: hidden;
+  }
+
+  :global(.anim) .piste {
+    animation: defiler-photos 70s linear infinite;
+  }
+
+  .bande:hover .piste,
+  .bande:focus-visible .piste {
+    animation-play-state: paused;
+  }
+
+  :global(html:not(.anim)) ul[aria-hidden='true'] {
+    display: none;
+  }
+
+  @keyframes defiler-photos {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>
