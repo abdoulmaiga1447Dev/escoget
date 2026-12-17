@@ -6,7 +6,8 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntetePage from '../components/EntetePage.astro';
-import { temoignages, morceaux } from '../data/temoignages';
+import Video from '../components/Video.astro';
+import { temoignages, morceaux, temoignageFilme as f } from '../data/temoignages';
 import { etablissement as e } from '../data/etablissement';
 
 const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
@@ -19,10 +20,34 @@ const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
   <EntetePage
     titre="Ils ont étudié à l’ESCOGET"
     surtitre="Témoignages · 40 ans"
-    intro="Pour les 40 ans de l’Université, d’anciens étudiants devenus dirigeants d’entreprise, à Lomé et à Dakar, ont pris la plume."
+    intro="Pour les 40 ans de l’Université, d’anciens étudiants devenus dirigeants d’entreprise racontent ce que l’ESCOGET leur a apporté, en vidéo et par écrit."
     ariane={[{ libelle: 'Témoignages' }]}
     image={{ id: 'ACC-07', sujet: 'Remise de diplôme devant la bannière ESCOGET' }}
   />
+
+  <!-- Témoignage filmé -->
+  <section class="filme sur-fonce" id={f.slug} aria-labelledby={`${f.slug}-nom`}>
+    <div class="conteneur filme-grille">
+      <div class="filme-texte" data-revele>
+        <p class="surtitre">Témoignage filmé</p>
+        <h2 id={`${f.slug}-nom`}>{f.nom}</h2>
+        <p class="filme-parcours">{f.parcours}</p>
+        <p class="filme-resume">{f.resume}</p>
+      </div>
+      <div data-revele>
+        <Video
+          video={f.video}
+          couverture={f.couverture}
+          description={`Témoignage filmé de ${f.nom}`}
+          libelle="Regarder son témoignage"
+          duree={f.duree}
+          revoir="Revoir la vidéo"
+          largeur={640}
+          hauteur={352}
+        />
+      </div>
+    </div>
+  </section>
 
   {
     temoignages.map((t, i) => (
@@ -91,6 +116,43 @@ const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
 </BaseLayout>
 
 <style>
+  /* ---------- Témoignage filmé ---------- */
+  .filme {
+    padding-block: var(--e-6);
+    background: var(--bleu);
+    color: #fff;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .filme-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: var(--e-6);
+    align-items: center;
+  }
+
+  .filme .surtitre {
+    color: #ff8a8a;
+  }
+
+  .filme h2 {
+    margin-top: var(--e-2);
+    color: #fff;
+  }
+
+  .filme-parcours {
+    margin-top: var(--e-1);
+    font-weight: 650;
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  .filme-resume {
+    margin-top: var(--e-3);
+    font-size: var(--taille-l);
+    color: rgb(255 255 255 / 0.85);
+    text-wrap: pretty;
+  }
+
   .grille {
     display: grid;
     grid-template-columns: minmax(15rem, 0.62fr) minmax(0, 1.38fr);
@@ -272,6 +334,7 @@ const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
   }
 
   @media (max-width: 860px) {
+    .filme-grille,
     .grille {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--e-5);

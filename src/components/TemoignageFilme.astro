@@ -1,0 +1,122 @@
+---
+/** Carte du témoignage filmé (accueil), sur toute la largeur : la vidéo se lit dans la carte, l'ancien est présenté à côté (dessous sur téléphone). */
+import Video from './Video.astro';
+import { temoignageFilme as t } from '../data/temoignages';
+---
+
+<figure class="filme">
+  <Video
+    video={t.video}
+    couverture={t.couverture}
+    description={`Témoignage filmé de ${t.nom}`}
+    libelle="Regarder son témoignage"
+    duree={t.duree}
+    revoir="Revoir la vidéo"
+    largeur={640}
+    hauteur={352}
+  />
+  <figcaption>
+    <span class="monogramme" aria-hidden="true">{t.initiales}</span>
+    <span class="identite">
+      <span class="type">Témoignage filmé</span>
+      <strong>{t.nom}</strong>
+      <span>{t.parcours}</span>
+    </span>
+    <p class="resume">{t.resume}</p>
+    <a class="suite" href={`/temoignages#${t.slug}`}>Voir sur la page Témoignages <span class="fleche" aria-hidden="true">→</span></a>
+  </figcaption>
+</figure>
+
+<style>
+  .filme {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: center;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    border-top: 4px solid var(--rouge);
+    border-radius: var(--rayon);
+    box-shadow: 0 1px 2px rgb(9 20 59 / 0.06), 0 0.75rem 2rem -1rem rgb(9 20 59 / 0.18);
+  }
+
+  .filme :global(.cadre) {
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  figcaption {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--e-3) var(--e-2);
+    padding: var(--e-4);
+  }
+
+  .monogramme {
+    display: grid;
+    place-items: end center;
+    flex: none;
+    width: 4.25rem;
+    aspect-ratio: 4 / 5;
+    padding-bottom: 0.8rem;
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    background: var(--bleu);
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--rouge);
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .identite {
+    display: grid;
+    gap: 0.15rem;
+    font-size: var(--taille-s);
+    color: var(--encre-douce);
+    line-height: 1.4;
+  }
+
+  .identite strong {
+    color: var(--bleu);
+    font-size: var(--taille-l);
+    letter-spacing: -0.02em;
+  }
+
+  .type {
+    font-weight: 650;
+    color: var(--rouge);
+  }
+
+  .resume,
+  .suite {
+    grid-column: 1 / -1;
+  }
+
+  .resume {
+    color: var(--encre);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .suite {
+    font-weight: 700;
+    color: var(--bleu);
+    text-decoration: none;
+  }
+
+  .suite:hover {
+    color: var(--rouge);
+  }
+
+  @media (max-width: 960px) {
+    .filme {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    figcaption {
+      padding: var(--e-3);
+    }
+  }
+</style>

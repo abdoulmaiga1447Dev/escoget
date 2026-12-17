@@ -12,6 +12,7 @@ import Ouverture from '../components/Ouverture.astro';
 import Spot from '../components/Spot.astro';
 import ImageSlot from '../components/ImageSlot.astro';
 import Temoignage from '../components/Temoignage.astro';
+import TemoignageFilme from '../components/TemoignageFilme.astro';
 import { temoignages } from '../data/temoignages';
 import { etablissement as e } from '../data/etablissement';
 import { formations, niveaux, domaines, compterParNiveau, type Niveau } from '../data/formations';
@@ -187,6 +188,9 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
         <p data-revele>Pour les 40 ans de l’Université, d’anciens étudiants devenus dirigeants d’entreprise racontent ce que l’ESCOGET leur a apporté.</p>
       </div>
       <ul class="temoignages">
+        <li class="large" data-revele>
+          <TemoignageFilme />
+        </li>
         {
           temoignages.slice(0, 2).map((t) => (
             <li data-revele>
@@ -577,6 +581,10 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--e-4);
+  }
+
+  .temoignages .large {
+    grid-column: 1 / -1;
   }
 
   @media (max-width: 860px) {

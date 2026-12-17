@@ -81,3 +81,17 @@ export const temoignages: Temoignage[] = [
 /** Découpe un paragraphe en morceaux normaux et en gras (**…**). */
 export const morceaux = (texte: string) =>
   texte.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((m) => (m.startsWith('**') ? { gras: true, texte: m.slice(2, -2) } : { gras: false, texte: m }));
+
+/** Témoignage filmé, présenté en tête de la page Témoignages et sur l'accueil. */
+export const temoignageFilme = {
+  slug: 'youssouf-bougonou',
+  nom: 'Youssouf BOUGONOU',
+  initiales: 'YB',
+  parcours: 'Ancien élève de l’ESCGE, Groupe ESCOGET',
+  // Résumé de ce qui est dit dans la vidéo (pas une citation)
+  resume:
+    'Il revient sur ce qui l’a marqué : la réputation de l’école, qui avait déjà passé les frontières, la qualité de ses enseignants et l’esprit transmis par son président.',
+  video: '/videos/temoignage-bougonou', // deux fichiers : .webm et .mp4
+  couverture: '/videos/temoignage-bougonou.jpg',
+  duree: '3 minutes, avec le son',
+};
