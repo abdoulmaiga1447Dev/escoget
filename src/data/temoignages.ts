@@ -1,22 +1,14 @@
 /**
- * Témoignages des anciens étudiants.
+ * Témoignages d'anciens étudiants, reçus pour les 40 ans de l'Université ESCOGET.
+ * Les textes sont ceux des auteurs : seules la typographie (apostrophes, majuscules accentuées,
+ * « 40ᵉ ») et la mise en gras des mots qu'ils avaient soulignés ont été reprises.
+ * Dans `paragraphes`, un passage entre **doubles astérisques** est affiché en gras.
  *
- * PROVISOIRE : les textes ci-dessous sont des exemples, en attendant les vrais
- * témoignages des anciens. Tant que `provisoire` vaut true, la page affiche
- * un bandeau « exemples » et n'est pas indexée par les moteurs de recherche.
- *
- * Pour remplacer :
- * 1. Déposer la photo de l'ancien dans public/images/temoignages/ (format carré
- *    ou portrait, 600 px de large minimum), par exemple « aminata-kone.jpg ».
- * 2. Remplacer une entrée ci-dessous : nom, formation, promotion, poste, texte,
- *    et photo: 'aminata-kone.jpg'. Sans photo, les initiales s'affichent.
- * 3. Une fois tous les exemples remplacés, passer `provisoire` à false.
- * Le premier témoignage de la liste est mis en avant en haut de la page.
+ * Pour en ajouter un : une nouvelle entrée ci-dessous. Sans photo, les initiales s'affichent.
+ * Le premier de la liste ouvre la page Témoignages.
  */
 
-export const provisoire = true;
-
-/** Initiales affichées à la place de la photo tant qu'elle n'est pas fournie. */
+/** Initiales affichées dans l'arche (prénom puis nom). */
 export const initiales = (nom: string) =>
   nom
     .split(/[\s-]+/)
@@ -26,69 +18,66 @@ export const initiales = (nom: string) =>
     .slice(0, 2);
 
 export interface Temoignage {
+  slug: string; // ancre dans la page Témoignages
   nom: string;
-  formation: string;     // diplôme obtenu à l'ESCOGET
-  promotion: string;     // année de sortie
-  poste: string;         // fonction et entreprise actuelles
-  texte: string;
-  photo?: string;        // nom du fichier dans public/images/temoignages/
+  initiales: string;
+  lieu: string; // ville et pays où l'ancien exerce
+  parcours: string; // passage à l'ESCOGET
+  fonctions: string[]; // fonctions actuelles et passées, de la plus récente à la plus ancienne
+  extrait: string; // phrase mise en avant (reprise mot pour mot du texte)
+  salutation?: string[]; // en-tête d'une lettre
+  paragraphes: string[];
+  signature?: string; // formule finale d'une lettre
 }
 
 export const temoignages: Temoignage[] = [
   {
-    nom: 'Aminata K.',
-    formation: 'Master Marketing management',
-    promotion: '2018',
-    poste: 'Responsable marketing dans une entreprise de distribution',
-    texte:
-      'Les études de cas et les stages m’ont appris à passer de la théorie au terrain. Quand je suis arrivée en entreprise, je savais déjà monter un plan marketing et le défendre devant une direction.',
+    slug: 'ayeva-habib-malick',
+    nom: 'AYEVA Habib Malick',
+    initiales: 'HA',
+    lieu: 'Lomé, Togo',
+    parcours: 'Ancien étudiant de l’ESVM, du Groupe ESCGE et de l’Université ESCOGET',
+    fonctions: [
+      'Directeur général de MARSC BUSINESS – Togo',
+      'Fondateur du Centre incubateur et accélérateur de start-up JIED – Togo (Jeunesse, Insertion, Espoir et Développement)',
+      'Ancien chef de la section Communication et Promotion de TOGO CELLULAIRE',
+    ],
+    extrait: 'Merci d’avoir cru en nous avant que nous croyions en nous-mêmes.',
+    salutation: ['Cher Président Directeur Général,', 'Cher Dr ELETE AKA,'],
+    paragraphes: [
+      'Il y a 40 ans, vous avez eu une vision. Une vision que beaucoup n’ont pas comprise à l’époque : celle de bâtir en Côte d’Ivoire une grande école qui formerait non pas des diplômés, mais des bâtisseurs.',
+      'Moi, AYEVA HABIB MALICK, de nationalité togolaise, ancien étudiant du Groupe ESCGE, aujourd’hui devenu Université ESCOGET, je peux en témoigner : cette vision s’est réalisée.',
+      'Ce que je retiens de mon passage à l’ESCOGET, c’est d’abord **la rigueur**. La rigueur dans le travail, la rigueur dans la pensée, la rigueur dans l’exigence envers soi-même. Vous nous répétiez que l’excellence n’est pas une option, c’est une discipline. Cette leçon ne m’a jamais quitté.',
+      'Je retiens aussi **la vision panafricaine**. À l’ESCOGET, nous n’étions pas seulement des étudiants togolais, camerounais, gabonais, congolais… Nous étions une famille africaine qui apprenait à travailler ensemble pour l’Afrique de demain.',
+      'Et je retiens surtout **l’esprit d’entrepreneuriat**. Vous ne nous avez pas appris à chercher un emploi, vous nous avez appris à en créer. C’est à l’ESCOGET que j’ai compris que mon avenir, je devais le construire moi-même.',
+      'Aujourd’hui, partout où je passe, quand je dis que je suis un ancien de l’ESCOGET, on me regarde avec respect. Parce que l’ESCOGET, c’est une marque. C’est une garantie de sérieux.',
+      '40 ans après, votre œuvre est là, debout, plus forte que jamais. Vous avez formé des ministres, des chefs d’entreprises, des journalistes, des cadres qui dirigent aujourd’hui l’Afrique.',
+      'Pour tout cela, Président, je vous dis simplement : **MERCI**.',
+      'Merci d’avoir cru en nous avant que nous croyions en nous-mêmes.',
+      'Joyeux 40ᵉ anniversaire à l’Université ESCOGET. Et que les 40 prochaines années soient encore plus grandes.',
+    ],
+    signature: 'Avec toute ma reconnaissance et ma très haute considération,',
   },
   {
-    nom: 'Serge D.',
-    formation: 'Licence Électrotechnique et maintenance industrielle',
-    promotion: '2016',
-    poste: 'Technicien de maintenance dans l’industrie',
-    texte:
-      'Les travaux pratiques en atelier ont fait la différence. J’ai été recruté à la fin de mon stage de troisième année.',
-  },
-  {
-    nom: 'Fatou B.',
-    formation: 'Master Audit et contrôle de gestion',
-    promotion: '2020',
-    poste: 'Auditrice junior dans un cabinet',
-    texte:
-      'Des enseignants qui viennent du monde professionnel, une vraie exigence et un suivi personnalisé : c’est ce qui m’a préparée aux missions d’audit.',
-  },
-  {
-    nom: 'Jean-Marc A.',
-    formation: 'Master Droit des affaires et fiscalité',
-    promotion: '2019',
-    poste: 'Juriste d’entreprise',
-    texte:
-      'Le Master m’a donné une base solide en fiscalité et en droit des sociétés, et surtout la méthode pour aborder un dossier concret.',
-  },
-  {
-    nom: 'Mariam T.',
-    formation: 'Master Informatique, option génie logiciel',
-    promotion: '2021',
-    poste: 'Développeuse dans une start-up',
-    texte:
-      'Les projets en équipe et l’association ESCO-TIC m’ont permis de construire un vrai portfolio avant même la fin de mes études.',
-  },
-  {
-    nom: 'Koffi N.',
-    formation: 'Licence Gestion des ressources humaines',
-    promotion: '2017',
-    poste: 'Chargé de recrutement',
-    texte:
-      'J’ai gardé le réseau construit pendant mes années à l’ESCOGET : camarades, enseignants, maîtres de stage. Il m’accompagne encore aujourd’hui.',
-  },
-  {
-    nom: 'Awa S.',
-    formation: 'Master Finance et marché des capitaux',
-    promotion: '2022',
-    poste: 'Analyste financière dans une banque',
-    texte:
-      'La rigueur demandée en cours m’a beaucoup servi. Le Global Management Challenge m’a aussi appris à décider vite, en équipe et sous pression.',
+    slug: 'kany-madeleine-rose-drabo',
+    nom: 'Kany Madeleine-Rose DRABO',
+    initiales: 'KD',
+    lieu: 'Dakar, Sénégal',
+    parcours: 'Ancienne étudiante de l’ESCOGET',
+    fonctions: ['Directrice générale de CARENA SARL'],
+    extrait:
+      'Cette formation m’a permis de développer des valeurs essentielles : le sens des responsabilités, la persévérance, la confiance en soi et le goût du travail bien fait.',
+    paragraphes: [
+      'C’est avec une grande émotion et une réelle fierté que je m’associe à la célébration du 40ᵉ anniversaire de l’Université ESCOGET, établissement qui a marqué une étape importante de mon parcours académique et professionnel.',
+      'Je garde de mon passage dans cette institution le souvenir d’un enseignement de qualité, d’une exigence de rigueur, d’un esprit de discipline et d’une volonté constante de former des femmes et des hommes capables de relever les défis du monde professionnel.',
+      'Au-delà des connaissances acquises, cette formation m’a permis de développer des valeurs essentielles : le sens des responsabilités, la persévérance, la confiance en soi et le goût du travail bien fait.',
+      'Aujourd’hui, dans l’exercice de mes responsabilités professionnelles, je mesure pleinement l’importance de ces acquis.',
+      'Je tiens à exprimer ma reconnaissance au Dr ELETE, ainsi qu’à l’ensemble du corps enseignant et administratif, pour leur engagement au service de la formation et de la réussite de plusieurs générations d’étudiants.',
+      'Joyeux 40ᵉ anniversaire à l’Université ESCOGET ! Que cette institution continue de former des générations de talents et de contribuer au développement de notre continent.',
+    ],
   },
 ];
+
+/** Découpe un paragraphe en morceaux normaux et en gras (**…**). */
+export const morceaux = (texte: string) =>
+  texte.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((m) => (m.startsWith('**') ? { gras: true, texte: m.slice(2, -2) } : { gras: false, texte: m }));

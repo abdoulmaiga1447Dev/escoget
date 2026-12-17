@@ -12,7 +12,7 @@ import Ouverture from '../components/Ouverture.astro';
 import Spot from '../components/Spot.astro';
 import ImageSlot from '../components/ImageSlot.astro';
 import Temoignage from '../components/Temoignage.astro';
-import { temoignages, provisoire } from '../data/temoignages';
+import { temoignages } from '../data/temoignages';
 import { etablissement as e } from '../data/etablissement';
 import { formations, niveaux, domaines, compterParNiveau, type Niveau } from '../data/formations';
 
@@ -184,18 +184,18 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
     <div class="conteneur">
       <div class="vie-entete">
         <h2 class="titre-section" data-revele>Ils ont étudié ici</h2>
-        <p data-revele>Nos anciens étudiants racontent ce que l’Université ESCOGET leur a apporté.</p>
+        <p data-revele>Pour les 40 ans de l’Université, d’anciens étudiants devenus dirigeants d’entreprise racontent ce que l’ESCOGET leur a apporté.</p>
       </div>
       <ul class="temoignages">
         {
-          temoignages.slice(0, 3).map((t) => (
+          temoignages.slice(0, 2).map((t) => (
             <li data-revele>
-              <Temoignage temoignage={t} exemple={provisoire} />
+              <Temoignage temoignage={t} />
             </li>
           ))
         }
       </ul>
-      <a class="lien-discret" href="/temoignages">Lire tous les témoignages</a>
+      <a class="lien-discret" href="/temoignages">Voir la page Témoignages</a>
     </div>
   </section>
 
@@ -575,17 +575,13 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
     margin: 0 0 var(--e-4);
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--e-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e-4);
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 860px) {
     .temoignages {
       grid-template-columns: 1fr;
-    }
-
-    .temoignages li:nth-child(n + 3) {
-      display: none;
     }
   }
 

@@ -1,93 +1,88 @@
 ---
+/**
+ * Témoignages des anciens étudiants, reçus pour les 40 ans de l'Université.
+ * Chaque témoignage : à gauche l'ancien (initiales dans une arche, fonctions, ville), qui reste visible
+ * pendant la lecture ; à droite la phrase mise en avant puis le texte entier, en colonne de lecture.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntetePage from '../components/EntetePage.astro';
-import Temoignage from '../components/Temoignage.astro';
-import { temoignages, provisoire, initiales } from '../data/temoignages';
+import { temoignages, morceaux } from '../data/temoignages';
 import { etablissement as e } from '../data/etablissement';
 
-const [vedette, ...autres] = temoignages;
 const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
 ---
 
 <BaseLayout
   titre="Témoignages"
-  description="Témoignages des anciens étudiants de l’Université ESCOGET : leur parcours, leur formation et ce qu’elle leur a apporté dans leur vie professionnelle."
-  noindex={provisoire}
+  description="Pour les 40 ans de l’Université ESCOGET, d’anciens étudiants devenus dirigeants d’entreprise racontent ce que l’ESCOGET leur a apporté."
 >
   <EntetePage
     titre="Ils ont étudié à l’ESCOGET"
-    surtitre="Témoignages"
-    intro="Diplômés en gestion, en droit ou en technologies, nos anciens racontent ce que leurs années à l’Université ESCOGET leur ont apporté."
+    surtitre="Témoignages · 40 ans"
+    intro="Pour les 40 ans de l’Université, d’anciens étudiants devenus dirigeants d’entreprise, à Lomé et à Dakar, ont pris la plume."
     ariane={[{ libelle: 'Témoignages' }]}
     image={{ id: 'ACC-07', sujet: 'Remise de diplôme devant la bannière ESCOGET' }}
   />
 
   {
-    provisoire && (
-      <div class="bandeau-provisoire" role="note">
-        <p class="conteneur">
-          <strong>Page en préparation.</strong> Les témoignages ci-dessous sont des exemples. Ils seront remplacés par les
-          vrais témoignages de nos anciens étudiants.
-        </p>
-      </div>
-    )
+    temoignages.map((t, i) => (
+      <section class:list={['section', 'lettre', { 'section-douce': i % 2 === 1 }]} id={t.slug} aria-labelledby={`${t.slug}-nom`}>
+        <div class="conteneur grille">
+          <aside class="auteur" data-revele>
+            <span class="monogramme" aria-hidden="true">
+              {t.initiales}
+            </span>
+            <h2 id={`${t.slug}-nom`}>{t.nom}</h2>
+            <p class="lieu">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+                <circle cx="12" cy="10" r="2.3" />
+              </svg>
+              {t.lieu}
+            </p>
+            <ul class="fonctions">
+              {t.fonctions.map((f) => (
+                <li>{f}</li>
+              ))}
+            </ul>
+            <p class="parcours">{t.parcours}</p>
+          </aside>
+
+          <article class="texte">
+            <p class="extrait" data-revele>
+              {t.extrait}
+            </p>
+            <div class="corps" data-revele>
+              {t.salutation && (
+                <p class="salutation">
+                  {t.salutation.map((s, k) => (
+                    <>
+                      {k > 0 && <br />}
+                      {s}
+                    </>
+                  ))}
+                </p>
+              )}
+              {t.paragraphes.map((p) => (
+                <p>{morceaux(p).map((m) => (m.gras ? <strong>{m.texte}</strong> : m.texte))}</p>
+              ))}
+              {t.signature && <p class="signature">{t.signature}</p>}
+              <p class="signe">{t.nom}</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    ))
   }
 
-  <!-- Témoignage mis en avant -->
-  <section class="section vedette">
-    <div class="conteneur">
-      <figure class="vedette-grille">
-        <span class="arche vedette-portrait" data-revele="zoom">
-          {
-            vedette.photo ? (
-              <img class="image" src={`/images/temoignages/${vedette.photo}`} alt="" />
-            ) : (
-              <span class="vedette-initiales" aria-hidden="true">{initiales(vedette.nom)}</span>
-            )
-          }
-        </span>
-        <div class="vedette-texte">
-          {provisoire && <span class="exemple">Exemple</span>}
-          <blockquote data-revele>
-            <p>{vedette.texte}</p>
-          </blockquote>
-          <figcaption data-revele>
-            <strong>{vedette.nom}</strong>
-            <span>{vedette.formation} · promotion {vedette.promotion}</span>
-            <span>{vedette.poste}</span>
-          </figcaption>
-        </div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- Les autres témoignages -->
-  <section class="section section-douce">
-    <div class="conteneur">
-      <div class="entete-section" data-revele>
-        <h2>Leurs parcours</h2>
-        <p>Des promotions et des formations différentes, un même point de départ : l’Université ESCOGET.</p>
-      </div>
-      <ul class="mur">
-        {
-          autres.map((t) => (
-            <li data-revele>
-              <Temoignage temoignage={t} exemple={provisoire} />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
   <!-- Appel aux anciens -->
-  <section class="section">
+  <section class="section appel">
     <div class="conteneur appel-anciens" data-revele>
       <div>
         <h2>Vous êtes un ancien de l’ESCOGET ?</h2>
         <p>
-          Partagez votre parcours avec les futurs étudiants : envoyez-nous quelques lignes sur ce que l’Université vous a
-          apporté, votre formation, votre année de sortie, votre poste actuel et une photo de vous.
+          Racontez aux futurs étudiants ce que l’Université vous a apporté. Envoyez-nous votre texte avec votre formation, vos
+          années d’études et votre fonction actuelle.
         </p>
       </div>
       <a class="bouton bouton-principal" href={`mailto:${e.email}?subject=${sujetMail}`}>Envoyer mon témoignage</a>
@@ -96,106 +91,175 @@ const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
 </BaseLayout>
 
 <style>
-  .bandeau-provisoire {
-    background: #fff1e0;
-    color: #6b3a00;
-    font-size: var(--taille-s);
-    padding-block: var(--e-2);
-    border-bottom: 1px solid #f2d7b3;
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.62fr) minmax(0, 1.38fr);
+    gap: var(--e-6);
+    align-items: start;
   }
 
-  /* ---------- Témoignage mis en avant ---------- */
-  .vedette-grille {
-    margin: 0;
+  /* ---------- L'ancien étudiant : reste visible pendant la lecture ---------- */
+  .auteur {
+    position: sticky;
+    top: 8rem;
     display: grid;
-    grid-template-columns: minmax(12rem, 0.7fr) 2fr;
-    gap: var(--e-5);
-    align-items: center;
+    justify-items: start;
+    gap: var(--e-2);
   }
 
-  .vedette-portrait {
+  .monogramme {
     display: grid;
-    place-items: center;
+    place-items: end center;
+    width: clamp(7rem, 11vw, 9.5rem);
     aspect-ratio: 4 / 5;
-    background: var(--bleu);
-  }
-
-  .vedette-initiales {
+    margin-bottom: var(--e-1);
+    padding-bottom: 14%;
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.1), transparent 60%),
+      var(--bleu);
+    box-shadow: 0 0 0 5px #fff, 0 0 0 8px var(--rouge);
     color: #fff;
-    font-size: clamp(3rem, 2rem + 4vw, 5.5rem);
+    font-size: clamp(2.2rem, 1.6rem + 1.8vw, 3.1rem);
     font-weight: 650;
     letter-spacing: -0.04em;
-    padding-top: 15%;
   }
 
-  .vedette-texte {
+  .section-douce .monogramme {
+    box-shadow: 0 0 0 5px var(--fond-doux), 0 0 0 8px var(--rouge);
+  }
+
+  .auteur h2 {
+    margin-top: var(--e-1);
+    font-size: var(--taille-xl);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .lieu {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 650;
+    color: var(--rouge);
+  }
+
+  .lieu svg {
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .fonctions {
     display: grid;
-    gap: var(--e-3);
-    justify-items: start;
+    gap: var(--e-1);
+    margin: var(--e-1) 0 0;
+    padding: var(--e-2) 0 0;
+    list-style: none;
+    border-top: 2px solid var(--bleu);
   }
 
-  .exemple {
-    padding: 0.1rem 0.55rem;
-    border-radius: 999px;
-    background: #fff1e0;
-    color: #8a4b00;
+  .fonctions li {
+    color: var(--encre);
+    font-size: var(--taille-s);
+    line-height: 1.45;
+  }
+
+  .fonctions li:first-child {
+    font-weight: 650;
+    color: var(--bleu);
+  }
+
+  .parcours {
     font-size: var(--taille-xs);
-    font-weight: 700;
+    color: var(--encre-douce);
   }
 
-  .vedette blockquote {
-    margin: 0;
+  /* ---------- Le texte ---------- */
+  .texte {
+    max-width: 42rem;
   }
 
-  .vedette blockquote p {
-    font-size: clamp(1.35rem, 1rem + 1.4vw, 2.1rem);
+  .extrait {
+    position: relative;
+    padding-left: var(--e-4);
+    font-size: clamp(1.45rem, 1.05rem + 1.5vw, 2.2rem);
     font-weight: 600;
-    line-height: 1.32;
+    line-height: 1.28;
+    letter-spacing: -0.025em;
     color: var(--bleu);
     text-wrap: pretty;
   }
 
-  .vedette blockquote p::before {
-    content: '« ';
+  .extrait::before {
+    content: '«';
+    position: absolute;
+    left: 0;
+    top: -0.05em;
     color: var(--rouge);
   }
 
-  .vedette blockquote p::after {
+  .extrait::after {
     content: ' »';
     color: var(--rouge);
   }
 
-  .vedette figcaption {
+  .corps {
     display: grid;
-    gap: 0.15rem;
+    gap: var(--e-2);
+    margin-top: var(--e-5);
+    padding-top: var(--e-4);
+    border-top: 1px solid var(--filet);
+    font-size: var(--taille-m);
+    line-height: 1.7;
+    color: var(--encre);
+  }
+
+  .corps p {
+    text-wrap: pretty;
+  }
+
+  .corps strong {
+    font-weight: 650;
+    color: var(--bleu);
+  }
+
+  .salutation {
+    font-weight: 600;
+    color: var(--bleu);
+  }
+
+  .signature {
+    margin-top: var(--e-1);
+    font-style: italic;
     color: var(--encre-douce);
   }
 
-  .vedette figcaption strong {
+  .signe {
+    font-weight: 700;
     color: var(--bleu);
-    font-size: var(--taille-l);
   }
 
-  /* ---------- Mur de témoignages ---------- */
-  .mur {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--e-3);
+  .signe::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    margin-bottom: var(--e-2);
+    background: var(--rouge);
   }
 
   /* ---------- Appel aux anciens ---------- */
+  .appel {
+    background: var(--bleu-clair);
+  }
+
   .appel-anciens {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: var(--e-4);
     align-items: center;
-    padding: var(--e-5);
-    border-radius: var(--rayon);
-    border-top: 4px solid var(--rouge);
-    background: var(--fond-doux);
   }
 
   .appel-anciens h2 {
@@ -207,29 +271,42 @@ const sujetMail = encodeURIComponent('Mon témoignage d’ancien étudiant');
     max-width: 44rem;
   }
 
-  @media (max-width: 960px) {
-    .mur {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 720px) {
-    .vedette-grille {
-      grid-template-columns: 1fr;
-      gap: var(--e-4);
+  @media (max-width: 860px) {
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--e-5);
     }
 
-    .vedette-portrait {
-      width: min(14rem, 60%);
+    .auteur {
+      position: static;
+      grid-template-columns: auto 1fr;
+      column-gap: var(--e-3);
+      align-items: center;
     }
 
-    .mur {
-      grid-template-columns: 1fr;
+    .monogramme {
+      grid-row: span 2;
+      width: 5.5rem;
+      margin-bottom: 0;
+      font-size: 1.9rem;
+    }
+
+    .auteur h2 {
+      margin-top: 0;
+      align-self: end;
+    }
+
+    .lieu {
+      align-self: start;
+    }
+
+    .fonctions,
+    .parcours {
+      grid-column: 1 / -1;
     }
 
     .appel-anciens {
       grid-template-columns: 1fr;
-      padding: var(--e-4) var(--e-3);
     }
 
     .appel-anciens .bouton {
