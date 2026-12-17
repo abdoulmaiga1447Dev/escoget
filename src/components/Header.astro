@@ -129,6 +129,11 @@ const estActif = (lien: string) => chemin === lien || chemin.startsWith(lien + '
     font-weight: 600;
     font-size: var(--taille-s);
     text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .navigation .bouton {
+    white-space: nowrap;
   }
 
   .navigation ul a::after {
@@ -150,6 +155,16 @@ const estActif = (lien: string) => chemin === lien || chemin.startsWith(lien + '
 
   .ouvrir-menu {
     display: none;
+  }
+
+  @media (max-width: 1280px) and (min-width: 1081px) {
+    .navigation {
+      gap: 1.25rem;
+    }
+
+    .navigation ul {
+      gap: 1.1rem;
+    }
   }
 
   @media (max-width: 1080px) {
