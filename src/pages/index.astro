@@ -15,7 +15,7 @@ import Temoignage from '../components/Temoignage.astro';
 import TemoignageFilme from '../components/TemoignageFilme.astro';
 import { temoignages } from '../data/temoignages';
 import { etablissement as e } from '../data/etablissement';
-import { formations, niveaux, domaines, compterParNiveau, type Niveau } from '../data/formations';
+import { formations, niveaux, domaines, compterParNiveau, lienNiveau, type Niveau } from '../data/formations';
 
 const listeNiveaux: { cle: Niveau; texte: string }[] = [
   { cle: 'BTS', texte: 'Deux ans pour entrer vite dans la vie active, en gestion ou en technologie.' },
@@ -50,7 +50,7 @@ const defilant = formations.map((f) => ({ texte: f.intitule, niveau: f.niveau, s
         {
           listeNiveaux.map((n) => (
             <li data-revele>
-              <a class="niveau" href={`/formations?niveau=${n.cle}`}>
+              <a class="niveau" href={lienNiveau(n.cle)}>
                 <span class="niveau-nom">{niveaux[n.cle].libelle}</span>
                 <span class="niveau-duree">{niveaux[n.cle].duree}</span>
                 <span class="niveau-texte">{n.texte}</span>

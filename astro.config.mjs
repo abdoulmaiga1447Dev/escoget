@@ -12,5 +12,7 @@ export default defineConfig({
     '/instituts/ihet': '/ufr/science-technologie',
     '/instituts/cfcp': '/formation-continue',
     '/vie-etudiante': '/vie-estudiantine',
+    // L'ancien catalogue de toutes les formations est remplacé par « Autres formations » et les UFR.
+    '/formations': '/autres-formations',
   },
 });

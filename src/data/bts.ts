@@ -20,7 +20,7 @@ export const reforme = {
     'Deux ans d’études, en quatre semestres.',
     'Un stage de validation de 3 à 6 mois en entreprise.',
     'Plus de travaux pratiques, d’études de cas et de projets.',
-    'Poursuite possible, sur sélection, en Licence 3 professionnelle ou en Licence 2 de recherche.',
+    'Poursuite possible, sur sélection, en Licence 2 ou en Licence 3.',
   ],
   questions: [
     { qui: 'Vous entrez en BTS à la rentrée 2027-2028', reponse: 'Vous suivez directement une filière rénovée.' },

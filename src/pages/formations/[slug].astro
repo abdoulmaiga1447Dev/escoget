@@ -39,7 +39,7 @@ const totalHeures = (heures: (number | undefined)[]) =>
     titre={f.intitule}
     surtitre={niveau.libelle}
     intro={fiche?.accroche ?? bts?.presentation}
-    ariane={[bts ? { libelle: 'Autres formations', lien: '/autres-formations' } : { libelle: 'Formations', lien: '/formations' }, { libelle: f.intitule }]}
+    ariane={[bts ? { libelle: 'Autres formations', lien: '/autres-formations' } : { libelle: 'UFR', lien: '/ufr' }, { libelle: domaines[f.domaine].libelle, lien: `/ufr/${domaines[f.domaine].slug}` }, { libelle: f.intitule }]}
   >
     <ul class="faits entree" style="--delai:0.16s">
       <li><span>Durée</span>{niveau.duree}</li>
@@ -202,7 +202,7 @@ const totalHeures = (heures: (number | undefined)[]) =>
           </div>
           {f.niveau === 'Licence' && (
             <div class="bloc" data-revele>
-              <h2>Ce qui est commun à toutes nos Licences professionnelles</h2>
+              <h2>Ce qui est commun à toutes nos Licences</h2>
               <div class="trois">
                 <div>
                   <h3>Organisation</h3>
@@ -221,7 +221,7 @@ const totalHeures = (heures: (number | undefined)[]) =>
           )}
           {f.niveau === 'Master' && (
             <div class="bloc" data-revele>
-              <h2>Organisation des Masters professionnels</h2>
+              <h2>Organisation des Masters</h2>
               <ul class="liste-puces">{reglesMaster.organisation.map((r) => <li>{r}</li>)}</ul>
             </div>
           )}

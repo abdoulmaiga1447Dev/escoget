@@ -35,7 +35,9 @@ const estActif = (lien: string) => chemin === lien || chemin.startsWith(lien + '
           ))
         }
       </ul>
-      <a class="bouton bouton-principal" href="/admissions#preinscription">Demander une admission</a>
+      <a class="bouton bouton-principal" href="/admissions#preinscription"
+        ><span class="long">Demander une admission</span><span class="court">Admission</span></a
+      >
     </nav>
   </div>
 </header>
@@ -103,6 +105,10 @@ const estActif = (lien: string) => chemin === lien || chemin.startsWith(lien + '
     padding-block: 0.75rem;
   }
 
+  .marque {
+    flex-shrink: 0;
+  }
+
   .marque img {
     width: 132px;
     height: auto;
@@ -111,12 +117,12 @@ const estActif = (lien: string) => chemin === lien || chemin.startsWith(lien + '
   .navigation {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1.25rem;
   }
 
   .navigation ul {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -157,13 +163,18 @@ const estActif = (lien: string) => chemin === lien || chemin.startsWith(lien + '
     display: none;
   }
 
-  @media (max-width: 1280px) and (min-width: 1081px) {
-    .navigation {
-      gap: 1.25rem;
+  .navigation .court {
+    display: none;
+  }
+
+  /* Écrans moyens : le bouton s'abrège pour que le menu tienne sur une ligne. */
+  @media (max-width: 1300px) and (min-width: 1081px) {
+    .navigation .long {
+      display: none;
     }
 
-    .navigation ul {
-      gap: 1.1rem;
+    .navigation .court {
+      display: inline;
     }
   }
 

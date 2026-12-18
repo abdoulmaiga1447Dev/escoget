@@ -2,16 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntetePage from '../components/EntetePage.astro';
 import Etapes from '../components/Etapes.astro';
-import { formations, niveaux, type Niveau } from '../data/formations';
+import { formations, niveaux, lienNiveau, type Niveau } from '../data/formations';
 import { etablissement } from '../data/etablissement';
 
 const ordre: Niveau[] = ['BTS', 'Licence', 'Master'];
 
 // Conditions d'accès : générales, tirées des dossiers d'homologation.
 // Les pièces à fournir, les dates et les frais ne sont pas encore connus (à demander à l'Université).
-const conditions: Record<Niveau, string[]> = {
-  // BTS : conditions officielles du ministère (voir src/data/bts.ts).
-  BTS: ['Être titulaire du baccalauréat, dans une série adaptée à la filière, du brevet de technicien ou d’un diplôme équivalent.', 'Étude du dossier de candidature.'],
+// Seuls la Licence et le Master sont présentés ici (les BTS ont leur page, « Autres formations »).
+const conditions: Record<'Licence' | 'Master', string[]> = {
   Licence: [
     'Être titulaire du baccalauréat (séries A, B, C, D) ou d’un diplôme équivalent.',
     'Étude du dossier, test d’entrée écrit et entretien avec un jury.',
@@ -32,7 +31,7 @@ const etapes = [
 
 <BaseLayout
   titre="Admissions"
-  description="Rejoindre l’Université ESCOGET : conditions d’accès au BTS, à la Licence et au Master, étapes de l’inscription et demande d’admission en ligne."
+  description="Rejoindre l’Université ESCOGET : conditions d’accès à la Licence et au Master, étapes de l’inscription et demande d’admission en ligne."
 >
   <EntetePage
     titre="Rejoindre l’Université ESCOGET"
@@ -64,13 +63,13 @@ const etapes = [
       </div>
       <div class="niveaux">
         {
-          ordre.map((n) => (
+          (['Licence', 'Master'] as const).map((n) => (
             <article data-revele>
               <p class="niveau-duree">{niveaux[n].duree}</p>
               <h3>{niveaux[n].libelle}</h3>
               <ul>{conditions[n].map((c) => <li>{c}</li>)}</ul>
-              <a href={`/formations?niveau=${n}`}>
-                Les formations en {n === 'BTS' ? 'BTS' : n}
+              <a href={lienNiveau(n)}>
+                Les formations en {n}
               </a>
             </article>
           ))
@@ -174,7 +173,7 @@ const etapes = [
 
   .niveaux {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--e-3);
   }
 

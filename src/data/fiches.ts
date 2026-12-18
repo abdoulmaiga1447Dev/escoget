@@ -31,7 +31,7 @@ export interface FicheDetaillee {
   responsable?: { nom: string; fonction: string };
 }
 
-/** Règles communes à toutes les Licences professionnelles (dossiers d'homologation). */
+/** Règles communes à toutes les Licences (dossiers d'homologation). */
 export const reglesLicence = {
   organisation: [
     'Système LMD : 3 ans, 6 semestres, 180 crédits.',
@@ -54,7 +54,7 @@ export const reglesLicence = {
   ],
 };
 
-/** Règles communes aux Masters professionnels. */
+/** Règles communes aux Masters. */
 export const reglesMaster = {
   organisation: ['2 ans, 4 semestres, 120 crédits.', 'Stage professionnel au dernier semestre.'],
 };

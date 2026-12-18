@@ -14,7 +14,7 @@ export const etablissement = {
   // Dates confirmées par l'Université le 14/12/2026.
   reconnaissance: [
     { annee: '1987', texte: 'Reconnu par l’État le 7 mai' },
-    { annee: '2024', texte: 'Devenu université le 24 septembre' },
+    { annee: '2024', texte: 'Devenu université en décembre' },
   ],
   credo:
     'Pour réussir, il faut avoir de meilleures idées que les autres et ces idées, les mettre en pratique en travaillant plus et mieux que les autres.',
@@ -97,7 +97,7 @@ export const etablissement = {
     { annee: '1987', texte: 'Reconnaissance par l’État, le 7 mai.' },
     { annee: '1994', texte: 'Ouverture des filières de gestion : l’école devient l’ESCGE et délocalise des diplômes de troisième cycle avec l’Université Clermont-Ferrand 1.' },
     { annee: '2012', texte: 'Ouverture des filières techniques et industrielles : naissance du Groupe ESCOGET et de l’IHET.' },
-    { annee: '2024', texte: 'L’établissement devient l’Université ESCOGET, le 24 septembre.' },
+    { annee: '2024', texte: 'L’établissement devient l’Université ESCOGET, en décembre.' },
   ],
 
   // Les trois UFR (voir domaines dans formations.ts). Textes à compléter quand l'Université précisera ses UFR.

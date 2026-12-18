@@ -19,10 +19,13 @@ export interface Formation {
   ancien?: { intitule: string; sigle: string }; // BTS : nom avant la réforme de 2026
 }
 
+/** Page où l'on trouve les formations d'un niveau : les BTS dans « Autres formations », Licences et Masters dans les UFR. */
+export const lienNiveau = (n: Niveau) => (n === 'BTS' ? '/autres-formations#bts' : '/ufr');
+
 export const niveaux: Record<Niveau, { libelle: string; duree: string; acces: string }> = {
   BTS: { libelle: 'BTS', duree: '2 ans', acces: 'Après le baccalauréat' },
-  Licence: { libelle: 'Licence professionnelle', duree: '3 ans · 180 crédits', acces: 'Après le baccalauréat ou un BTS' },
-  Master: { libelle: 'Master professionnel', duree: '2 ans · 120 crédits', acces: 'Après une Licence' },
+  Licence: { libelle: 'Licence', duree: '3 ans · 180 crédits', acces: 'Après le baccalauréat ou un BTS' },
+  Master: { libelle: 'Master', duree: '2 ans · 120 crédits', acces: 'Après une Licence' },
 };
 
 // Les trois UFR (unités de formation et de recherche) de l'Université, d'après le document de présentation.
@@ -52,19 +55,19 @@ export const formations: Formation[] = [
 
   // Licences — UFR de science économique et de gestion
   { slug: 'licence-sciences-economiques', intitule: 'Sciences économiques', niveau: 'Licence', domaine: 'gestion', fiche: 'courte' },
-  { slug: 'licence-marketing-vente', intitule: 'Marketing vente', sigle: 'LP MV', niveau: 'Licence', domaine: 'gestion', fiche: 'detaillee' },
+  { slug: 'licence-marketing-vente', intitule: 'Marketing vente', sigle: 'MV', niveau: 'Licence', domaine: 'gestion', fiche: 'detaillee' },
   { slug: 'licence-communication-relations-publiques', intitule: 'Communication, option relations publiques', niveau: 'Licence', domaine: 'gestion', fiche: 'detaillee' },
   { slug: 'licence-gestion-ressources-humaines', intitule: 'Gestion des ressources humaines', niveau: 'Licence', domaine: 'gestion', fiche: 'courte' },
-  { slug: 'licence-finance-comptabilite', intitule: 'Finance comptabilité', sigle: 'LP FC', niveau: 'Licence', domaine: 'gestion', fiche: 'detaillee' },
+  { slug: 'licence-finance-comptabilite', intitule: 'Finance comptabilité', sigle: 'FC', niveau: 'Licence', domaine: 'gestion', fiche: 'detaillee' },
 
   // Licences — UFR de droit
   { slug: 'licence-droit-prive', intitule: 'Droit privé', niveau: 'Licence', domaine: 'droit', fiche: 'courte' },
   { slug: 'licence-droit-public', intitule: 'Droit public', niveau: 'Licence', domaine: 'droit', fiche: 'courte' },
 
   // Licences — UFR de science et de technologie
-  { slug: 'licence-informatique-genie-logiciel', intitule: 'Informatique, option génie logiciel', sigle: 'LP IGL', niveau: 'Licence', domaine: 'technologie', fiche: 'detaillee' },
+  { slug: 'licence-informatique-genie-logiciel', intitule: 'Informatique, option génie logiciel', sigle: 'IGL', niveau: 'Licence', domaine: 'technologie', fiche: 'detaillee' },
   { slug: 'licence-electrotechnique-maintenance-industrielle', intitule: 'Électrotechnique et maintenance industrielle', niveau: 'Licence', domaine: 'technologie', fiche: 'detaillee' },
-  { slug: 'licence-genie-civil-batiment', intitule: 'Génie civil, option bâtiment', sigle: 'LP GBAT', niveau: 'Licence', domaine: 'technologie', fiche: 'detaillee' },
+  { slug: 'licence-genie-civil-batiment', intitule: 'Génie civil, option bâtiment', sigle: 'GBAT', niveau: 'Licence', domaine: 'technologie', fiche: 'detaillee' },
 
   // Masters — UFR de science économique et de gestion
   { slug: 'master-economie-monetaire-internationale', intitule: 'Économie monétaire internationale', niveau: 'Master', domaine: 'gestion', fiche: 'courte' },
